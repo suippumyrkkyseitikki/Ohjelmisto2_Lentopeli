@@ -1,9 +1,16 @@
+import os
+from dotenv import load_dotenv
 from database import luo_yhteys
 from flask import Flask, jsonify
 import mysql.connector
 from routes.auth import auth
 
+
+load_dotenv()
+
 app = Flask(__name__)
+app.secret_key = os.getenv("SECRET_KEY")
+app.register_blueprint(auth)
 
 @app.route("/")
 def etusivu():
@@ -34,3 +41,5 @@ def tietokantatesti():
 
 if __name__ == "__main__":
         app.run(debug=True)
+
+auth = Blueprint("auth", __name__)
