@@ -17,7 +17,7 @@ def rekisteroidy():
         return jsonify({"virhe": "Täytä kaikki kentät"}), 400
 
     yhteys = luo_yhteys()
-    kursori = yhteys.cursos(dictionary=True)
+    kursori = yhteys.cursor(dictionary=True)
 
     try:
         #Tarkistaa onko käyttäjätunnus jo käytössö
@@ -28,7 +28,7 @@ def rekisteroidy():
         )
 
         if kursori.fetchone():
-            return jsonify({"virhe: Käyttäjätunnus on jo käytössä"}), 409
+            return jsonify({"virhe": "Käyttäjätunnus on jo käytössä"}), 409
 
         #Muuttaa salasanan hashhiksi
         salasana_hash = generate_password_hash(salasana)
@@ -60,7 +60,7 @@ def kirjaudu():
     salasana = data.get("salasana")
 
     if not kayttajatunnus or not salasana:
-        return jsonify("virhe": "Täytä kaikki kentät"), 400
+        return jsonify({"virhe": "Täytä kaikki kentät"}), 400
 
     yhteys = luo_yhteys()
     kursori = yhteys.cursos(dictionary=True)
