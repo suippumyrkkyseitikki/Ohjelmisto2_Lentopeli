@@ -17,7 +17,7 @@ def rekisteroidy():
         return jsonify({"virhe": "Täytä kaikki kentät"}), 400
 
     yhteys = luo_yhteys()
-    kursori = yhteys.cursos(dictionary=True)
+    kursori = yhteys.cursor(dictionary=True)
 
     try:
         #Tarkistaa onko käyttäjätunnus jo käytössö
