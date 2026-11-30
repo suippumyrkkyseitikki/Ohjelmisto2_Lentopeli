@@ -1,6 +1,7 @@
 from database import luo_yhteys
 from flask import Flask, jsonify
 import mysql.connector
+from routes.auth import auth
 
 app = Flask(__name__)
 
