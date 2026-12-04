@@ -3,10 +3,12 @@ from flask import Flask, jsonify
 import mysql.connector
 from routes.auth import auth
 import os
+from routes.pelit import pelit
 
 app = Flask(__name__)
 app.secret_key = os.environ["SECRET_KEY"]
 app.register_blueprint(auth)
+app.register_blueprint(pelit)
 @app.route("/")
 def etusivu():
     return "Backend toimii!"
