@@ -31,7 +31,6 @@ body {
         url("images/airport-background.jpg") center / cover fixed no-repeat;
 }
 
-/* Shared buttons */
 
 button {
     font: inherit;
@@ -69,7 +68,7 @@ input:focus-visible {
     transform: translateY(-1px);
 }
 
-/* Header */
+
 
 header {
     padding: 18px 30px;
@@ -89,7 +88,7 @@ header p {
     font-size: 13px;
 }
 
-/* Welcome screen */
+
 
 .welcome-screen,
 .welcome-container {
@@ -177,7 +176,7 @@ header p {
     gap: 14px;
 }
 
-/* Panels and passenger information */
+
 
 .panel {
     min-width: 0;
@@ -245,7 +244,7 @@ header p {
     font-size: 12px;
 }
 
-/* Inspection messages */
+
 
 .inspection-result {
     margin-top: 12px;
@@ -272,7 +271,7 @@ header p {
     font-size: 13px;
 }
 
-/* Scanner */
+
 
 .scanner-panel {
     min-height: 190px;
@@ -318,8 +317,6 @@ header p {
 .scanner-active {
     color: var(--success);
 }
-
-/* Baggage X-ray */
 
 .baggage-xray {
     position: relative;
@@ -417,8 +414,6 @@ header p {
     font-size: 12px;
 }
 
-/* Inspection checklist and decisions */
-
 .panel label {
     display: block;
     margin-bottom: 12px;
@@ -470,7 +465,6 @@ header p {
     font-size: 13px;
 }
 
-/* End-of-day screen */
 
 #endDayScreen {
     max-width: 600px;
@@ -493,7 +487,7 @@ header p {
     font-size: 14px;
 }
 
-/* Popups */
+
 
 .popup {
     position: fixed;
@@ -537,7 +531,6 @@ header p {
     padding: 10px 20px;
 }
 
-/* Passport document */
 
 .passport-document {
     position: relative;
@@ -645,9 +638,6 @@ header p {
 .passport-document .close-button:hover {
     background: #B18A43;
 }
-
-/* Category decisions */
-
 .inspection-decisions {
     display: flex;
     flex-direction: column;
@@ -713,8 +703,6 @@ header p {
     transform: scale(0.96);
 }
 
-/* Result popup */
-
 .result-popup {
     width: 380px;
     max-width: 90vw;
@@ -754,8 +742,6 @@ header p {
     margin-top: 18px;
     padding: 11px;
 }
-
-/* Tutorial */
 
 #tutorialScreen[hidden] {
     display: none;
