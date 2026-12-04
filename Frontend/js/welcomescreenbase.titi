@@ -1,0 +1,574 @@
+
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+
+const forbiddenItemsPopup = $("forbiddenItemsPopup");
+const passportPopup = $("passportPopup");
+const tutorialPopup = $("tutorialPopup");
+const tutorialTitle = $("tutorialTitle");
+const tutorialText = $("tutorialText");
+const tutorialContinue = $("tutorialContinue");
+
+const passengerName = $("passengerName");
+const nationality = $("nationality");
+const ticketNumber = $("ticketNumber");
+const flightNumber = $("flightNumber");
+const destination = $("destination");
+const passengerCounter = $("passengerCounter");
+
+const baggageItems = $("baggageItems");
+const baggageMessage = $("baggageMessage");
+const cargoItems = $("cargoItems");
+const cargoMessage = $("cargoMessage");
+
+const passportCheck = $("passportCheck");
+const baggageCheck = $("baggageCheck");
+const cargoCheck = $("cargoCheck");
+const ticketCheck = $("ticketCheck");
+
+const passportMessage = $("passportMessage");
+const ticketMessage = $("ticketMessage");
+const decisionMessage = $("decisionMessage");
+
+const welcomeScreen = $("welcomeScreen");
+const gameScreen = $("gameScreen");
+const instructionsScreen = $("instructionsScreen");
+const endDayScreen = $("endDayScreen");
+const tutorialScreen = $("tutorialScreen");
+
+const decisionButtons = [
+    { accept: $("baggageAccept"), reject: $("baggageReject"), type: "baggage" },
+    { accept: $("passportAccept"), reject: $("passportReject"), type: "passport" },
+    { accept: $("ticketAccept"), reject: $("ticketReject"), type: "ticket" }
+];
+
+const checklist = [
+    [baggageCheck, baggageMessage, "Matkatavarat tarkastettu!"],
+    [cargoCheck, cargoMessage, "Rahtitiedot tarkastettu!"],
+    [passportCheck, passportMessage, "Passi tarkastettu!"],
+    [ticketCheck, ticketMessage, "Lentolippu tarkastettu!"]
+];
+
+const passportFields = {
+    passportPopupName: "name",
+    passportPopupNationality: "nationality",
+    passportPopupNumber: "passportNumber",
+    passportPopupBirth: "dateOfBirth",
+    passportPopupExpiry: "passportExpiry",
+    passportPopupCountry: "issuingCountry"
+};
+
+const passengers = [
+    {
+        name: "Alex Morgan", issuingCountry: "Kanada",
+        nationality: "Kanadalainen", passportNumber: "CA123456",
+        dateOfBirth: "1998-04-12", passportExpiry: "2030-06-15",
+        ticketName: "Alex Morgan", ticketNumber: "TK45821",
+        flightNumber: "AY102", destination: "Toronto, Kanada",
+        baggage: [
+            ["Vaatteita", "Henkilökohtaisia vaatteita"],
+            ["Kannettava tietokone", "Elektroniikkalaite"],
+            ["Puhelin", "Elektroniikkalaite"],
+            ["Kirja", "Lukemista"]
+        ],
+        cargo: [["Ei ilmoitettua rahtia", "Ei rahtitavaroita"]]
+    },
+    {
+        name: "Emma Wilson", issuingCountry: "Yhdistynyt kuningaskunta",
+        nationality: "Brittiläinen", passportNumber: "GB654321",
+        dateOfBirth: "1995-08-21", passportExpiry: "2025-03-10",
+        ticketName: "Emma Wilson", ticketNumber: "TK78234",
+        flightNumber: "AY133", destination: "Lontoo, Iso-Britannia",
+        baggage: [
+            ["Käsilaukku", "Henkilökohtaisia tavaroita"],
+            ["Kamera", "Elektroniikkalaite"],
+            ["Kirja", "Lukemista"],
+            ["Aurinkolasit", "Henkilökohtainen tavara"]
+        ],
+        cargo: [["Lähetyslaatikko", "Ilmoitettu rahtilähetys"]]
+    },
+    {
+        name: "Lucas Silva", issuingCountry: "Brasilia",
+        nationality: "Brasilialainen", passportNumber: "BR987654",
+        dateOfBirth: "1992-11-03", passportExpiry: "2031-09-20",
+        ticketName: "Lucas Santos", ticketNumber: "TK91562",
+        flightNumber: "AY245", destination: "São Paulo, Brasilia",
+        baggage: [
+            ["Urheilukengät", "Jalkineet"],
+            ["Kuulokkeet", "Elektroniikkalaite"],
+            ["Matkalaturi", "Elektroniikkalaite"]
+        ],
+        cargo: [["Asiakirjapaketti", "Virallisia asiakirjoja"]]
+    },
+    {
+        name: "Sofia Andersson", issuingCountry: "Ruotsi",
+        nationality: "Ruotsalainen", passportNumber: "SE456789",
+        dateOfBirth: "2000-02-14", passportExpiry: "2032-04-18",
+        ticketName: "Sofia Andersson", ticketNumber: "TK34678",
+        flightNumber: "AY811", destination: "Tukholma, Ruotsi",
+        baggage: [
+            ["Takki", "Vaate"],
+            ["Tabletti", "Elektroniikkalaite"],
+            ["Hammasharja", "Hygieniatarvike"],
+            ["Lompakko", "Henkilökohtainen tavara"]
+        ],
+        cargo: [["Ei ilmoitettua rahtia", "Ei rahtitavaroita"]]
+    },
+    {
+        name: "Daniel Fischer", issuingCountry: "Saksa",
+        nationality: "Saksalainen", passportNumber: "DE789123",
+        dateOfBirth: "1989-07-30", passportExpiry: "2033-11-25",
+        ticketName: "Daniel Fischer", ticketNumber: "TK62941",
+        flightNumber: "AY174", destination: "Berliini, Saksa",
+        baggage: [
+            ["Laukku", "Matkatavara"],
+            ["Lompakko", "Henkilökohtainen tavara"],
+            ["Ase", "Kielletty tavara"]
+        ],
+        cargo: [["Lähetyslaatikko", "Ilmoitettu rahtilähetys"]]
+    }
+];
+
+const tutorialPassenger = {
+    name: "John Smith",
+    issuingCountry: "USA",
+    nationality: "Amerikkalainen",
+    passportNumber: "US123456",
+    dateOfBirth: "1990-05-14",
+    passportExpiry: "2032-08-20",
+    ticketName: "John Smith",
+    ticketNumber: "TR10001",
+    flightNumber: "AY101",
+    destination: "Helsinki, Suomi",
+    baggage: [
+        ["Vaatteita", "Henkilökohtaisia vaatteita"],
+        ["Kannettava tietokone", "Elektroniikkalaite"]
+    ],
+    cargo: [["Ei ilmoitettua rahtia", "Ei rahtitavaroita"]]
+};
+
+const tutorialSteps = [
+    {
+        title: "PASSIN TARKASTUS",
+        text: "Tarkista matkustajan nimi, kansalaisuus ja passin voimassaoloaika."
+    },
+    {
+        title: "LENTOLIPUN TARKASTUS",
+        text: "Varmista, että lentolipun nimi vastaa passin nimeä ja määränpää on ilmoitettu."
+    },
+    {
+        title: "MATKATAVARAT JA RAHTI",
+        text: "Tutki matkatavarat ja rahti. Tarkista, ettei mukana ole kiellettyjä tavaroita."
+    },
+    {
+        title: "LOPULLINEN PÄÄTÖS",
+        text: "Tee tarkastusten perusteella päätös matkustajan hyväksymisestä tai hylkäämisestä."
+    }
+];
+
+let currentPassenger = 0;
+let passenger = passengers[currentPassenger];
+let tutorialStepIndex = 0;
+let tutorialActive = false;
+let tutorialCompleted = false;
+let isTutorialDay = true;
+let passengerDecided = false;
+
+let baggageDecision = null;
+let passportDecision = null;
+let ticketDecision = null;
+
+let approvedPassengers = 0;
+let rejectedPassengers = 0;
+let reputation = 0;
+let money = 0;
+
+function displayPassenger() {
+    passengerName.textContent = passenger.name;
+    nationality.textContent = passenger.nationality;
+    ticketNumber.textContent = passenger.ticketNumber;
+    flightNumber.textContent = passenger.flightNumber;
+    destination.textContent = passenger.destination;
+    passengerCounter.textContent = `${currentPassenger + 1}/${passengers.length}`;
+}
+
+function displayItems(items, container, className) {
+    container.innerHTML = "";
+
+    items.forEach(item => {
+        container.innerHTML += `
+            <div class="${className}">
+                <p><strong>${item[0]}</strong></p>
+                <p>${item[1]}</p>
+            </div>
+        `;
+    });
+}
+
+function displayBaggage() {
+    displayItems(passenger.baggage, baggageItems, "baggage-item");
+}
+
+function displayCargo() {
+    displayItems(passenger.cargo, cargoItems, "cargo-item");
+}
+
+function showTutorialStep() {
+    const step = tutorialSteps[tutorialStepIndex];
+
+    tutorialTitle.textContent = step.title;
+    tutorialText.textContent = step.text;
+    tutorialPopup.hidden = false;
+    tutorialContinue.textContent = "YMMÄRRETTY";
+}
+
+function advanceTutorial(step) {
+    if (!tutorialActive || tutorialStepIndex !== step) return;
+
+    tutorialStepIndex++;
+    showTutorialStep();
+}
+
+tutorialContinue.addEventListener("click", function() {
+    tutorialPopup.hidden = true;
+
+    if (tutorialCompleted) {
+        tutorialCompleted = false;
+        tutorialActive = false;
+        isTutorialDay = false;
+        currentPassenger = 0;
+        passenger = passengers[currentPassenger];
+
+        resetInspection();
+        displayPassenger();
+        displayBaggage();
+        displayCargo();
+    }
+});
+$("showPassport").addEventListener("click", function() {
+    Object.entries(passportFields).forEach(([id, field]) => {
+        $(id).textContent = passenger[field];
+    });
+
+    passportPopup.classList.remove("hidden");
+});
+
+$("closePassport").addEventListener("click", function() {
+    passportPopup.classList.add("hidden");
+});
+
+$("showForbiddenItems").addEventListener("click", function() {
+    forbiddenItemsPopup.hidden = false;
+});
+
+$("closeForbiddenItems").addEventListener("click", function() {
+    forbiddenItemsPopup.hidden = true;
+});
+
+$("closeResultPopup").addEventListener("click", function() {
+    $("resultPopup").classList.add("hidden");
+
+    if (tutorialActive && passengerDecided) {
+        completeTutorial();
+    }
+});
+function checkBaggage() {
+    return !passenger.baggage.some(item => item[1] === "Kielletty tavara");
+}
+
+function checkPassport() {
+    const today = new Date().toISOString().slice(0, 10);
+    return passenger.passportExpiry >= today;
+}
+
+function checkTicket() {
+    return passenger.ticketName === passenger.name &&
+        passenger.destination !== "";
+}
+
+function checkPassenger() {
+    return {
+        baggage: baggageDecision === checkBaggage(),
+        passport: passportDecision === checkPassport(),
+        ticket: ticketDecision === checkTicket()
+    };
+}
+
+function allCategoriesDecided() {
+    return baggageDecision !== null &&
+        passportDecision !== null &&
+        ticketDecision !== null;
+}
+
+function selectDecision(selected, other) {
+    selected.classList.add("selected");
+    other.classList.remove("selected");
+}
+
+function setCategoryDecision(category, decision) {
+    if (category === "baggage") baggageDecision = decision;
+    if (category === "passport") passportDecision = decision;
+    if (category === "ticket") ticketDecision = decision;
+}
+
+decisionButtons.forEach(button => {
+    button.accept.addEventListener("click", function() {
+        setCategoryDecision(button.type, true);
+        selectDecision(button.accept, button.reject);
+    });
+
+    button.reject.addEventListener("click", function() {
+        setCategoryDecision(button.type, false);
+        selectDecision(button.reject, button.accept);
+    });
+});
+
+checklist.forEach(item => {
+    item[0].addEventListener("change", function() {
+        item[1].textContent = this.checked
+            ? item[2]
+            : "Odottaa tarkastusta...";
+    });
+});
+const tutorialExplanations = {
+    passport: {
+        title: "PASSIN TARKASTUS",
+        text: "Tarkista matkustajan henkilötiedot, kansalaisuus ja passin voimassaolo."
+    },
+    ticket: {
+        title: "LENTOLIPUN TARKASTUS",
+        text: "Varmista, että lentolipun nimi vastaa passin nimeä ja tarkista määränpää."
+    },
+    baggage: {
+        title: "MATKATAVAROIDEN TARKASTUS",
+        text: "Tutki matkatavarat ja tarkista, ettei mukana ole kiellettyjä tavaroita."
+    },
+    cargo: {
+        title: "RAHDIN TARKASTUS",
+        text: "Tarkista ilmoitetut rahtitavarat ja niiden tiedot."
+    }
+};
+
+function explainChecklist(check, category) {
+    check.addEventListener("change", function() {
+        if (!tutorialActive || !this.checked) return;
+
+        tutorialTitle.textContent = tutorialExplanations[category].title;
+        tutorialText.textContent = tutorialExplanations[category].text;
+        tutorialPopup.hidden = false;
+    });
+}
+function completeTutorial() {
+    tutorialCompleted = true;
+    tutorialTitle.textContent = "KOULUTUS SUORITETTU!";
+    tutorialText.textContent =
+        "Olet käynyt läpi kaikki tarkastuksen vaiheet. Olet valmis aloittamaan varsinaisen työvuoron.";
+    tutorialContinue.textContent = "ALOITA TYÖVUORO";
+    tutorialPopup.hidden = false;
+}
+explainChecklist(passportCheck, "passport");
+explainChecklist(ticketCheck, "ticket");
+explainChecklist(baggageCheck, "baggage");
+explainChecklist(cargoCheck, "cargo");
+function calculateRewards() {
+    const results = checkPassenger();
+
+    const baggagePoints = results.baggage ? 3 : isTutorialDay ? 0 : -3;
+    const passportPoints = results.passport ? 3 : isTutorialDay ? 0 : -3;
+    const ticketPoints = results.ticket ? 3 : isTutorialDay ? 0 : -3;
+
+    const totalPoints = baggagePoints + passportPoints + ticketPoints;
+    const earnedMoney =
+        results.baggage && results.passport && results.ticket ? 50 : 0;
+    if (!tutorialActive) {
+        reputation += totalPoints;
+        money += earnedMoney;
+    }
+
+    return {
+        baggagePoints,
+        passportPoints,
+        ticketPoints,
+        totalPoints,
+        earnedMoney
+    };
+}
+function finishInspection(shouldApprove) {
+    if (passengerDecided) {
+        decisionMessage.textContent = "Päätös on jo tehty!";
+        return;
+    }
+
+    if (!passportCheck.checked || !baggageCheck.checked ||
+        !cargoCheck.checked || !ticketCheck.checked) {
+        decisionMessage.textContent = "Suorita kaikki tarkastukset ensin!";
+        return;
+    }
+
+    if (!allCategoriesDecided()) {
+        decisionMessage.textContent = "Tee kaikki kolme kategoriapäätöstä ensin!";
+        return;
+    }
+
+    const allAccepted =
+        baggageDecision && passportDecision && ticketDecision;
+
+    if (shouldApprove !== allAccepted) {
+        decisionMessage.textContent = shouldApprove
+            ? "Matkustaja pitää hylätä!"
+            : "Matkustaja voidaan hyväksyä!";
+        return;
+    }
+
+    const results = calculateRewards();
+
+    $("baggagePoints").textContent = `${results.baggagePoints > 0 ? "+" : ""}${results.baggagePoints}`;
+    $("passportPoints").textContent = `${results.passportPoints > 0 ? "+" : ""}${results.passportPoints}`;
+    $("ticketPoints").textContent = `${results.ticketPoints > 0 ? "+" : ""}${results.ticketPoints}`;
+    $("totalPoints").textContent = `${results.totalPoints > 0 ? "+" : ""}${results.totalPoints}`;
+    $("earnedMoney").textContent = `${results.earnedMoney} €`;
+
+    $("resultPopup").classList.remove("hidden");
+
+    if (shouldApprove) {
+        decisionMessage.textContent = "Matkustaja hyväksytty!";
+        if (!tutorialActive) approvedPassengers++;
+    } else {
+        decisionMessage.textContent = "Matkustaja hylätty!";
+        if (!tutorialActive) rejectedPassengers++;
+    }
+
+    passengerDecided = true;
+}
+
+
+$("approvePassenger").addEventListener("click", function() {
+    finishInspection(true);
+});
+
+$("rejectPassenger").addEventListener("click", function() {
+    finishInspection(false);
+});
+
+
+function resetInspection() {
+    [passportCheck, baggageCheck, cargoCheck, ticketCheck].forEach(check => {
+        check.checked = false;
+    });
+
+    checklist.forEach(item => {
+        item[1].textContent = "Odottaa tarkastusta...";
+    });
+
+    decisionMessage.textContent = "";
+    passengerDecided = false;
+
+    baggageDecision = null;
+    passportDecision = null;
+    ticketDecision = null;
+
+    passportPopup.classList.add("hidden");
+
+    decisionButtons.forEach(button => {
+        button.accept.classList.remove("selected");
+        button.reject.classList.remove("selected");
+    });
+}
+
+$("newGame").addEventListener("click", function() {
+    currentPassenger = 0;
+    passenger = passengers[currentPassenger];
+
+    tutorialActive = false;
+    isTutorialDay = true;
+
+    approvedPassengers = 0;
+    rejectedPassengers = 0;
+    reputation = 0;
+    money = 0;
+
+    resetInspection();
+
+    displayPassenger();
+    displayBaggage();
+    displayCargo();
+
+    welcomeScreen.hidden = true;
+    instructionsScreen.hidden = true;
+    endDayScreen.hidden = true;
+    tutorialScreen.hidden = false;
+});
+
+$("startTutorial").addEventListener("click", function() {
+    passenger = tutorialPassenger;
+    tutorialActive = true;
+    tutorialStepIndex = 0;
+
+    resetInspection();
+
+    displayPassenger();
+    displayBaggage();
+    displayCargo();
+
+    tutorialScreen.hidden = true;
+    gameScreen.hidden = false;
+
+});
+
+$("nextPassenger").addEventListener("click", function() {
+    if (!passengerDecided) {
+        decisionMessage.textContent = "Tee päätös ennen jatkamista!";
+        return;
+    }
+
+
+    if (tutorialActive) {
+        tutorialActive = false;
+        isTutorialDay = false;
+        currentPassenger = 0;
+        passenger = passengers[currentPassenger];
+
+        resetInspection();
+        displayPassenger();
+        displayBaggage();
+        displayCargo();
+        return;
+    }
+
+    if (currentPassenger < passengers.length - 1) {
+        currentPassenger++;
+        passenger = passengers[currentPassenger];
+
+        resetInspection();
+        displayPassenger();
+        displayBaggage();
+        displayCargo();
+    } else {
+        gameScreen.hidden = true;
+        endDayScreen.hidden = false;
+
+        $("approvedResult").textContent = approvedPassengers;
+        $("rejectedResult").textContent = rejectedPassengers;
+        $("totalResult").textContent = approvedPassengers + rejectedPassengers;
+        $("moneyResult").textContent = money;
+        $("reputationResult").textContent = reputation;
+    }
+});
+
+
+$("returnToMenu").addEventListener("click", function() {
+    endDayScreen.hidden = true;
+    welcomeScreen.hidden = false;
+});
+
+$("instructions").addEventListener("click", function() {
+    welcomeScreen.hidden = true;
+    instructionsScreen.hidden = false;
+});
+
+$("backToMenuFromInstructions").addEventListener("click", function() {
+    instructionsScreen.hidden = true;
+    welcomeScreen.hidden = false;
+});
