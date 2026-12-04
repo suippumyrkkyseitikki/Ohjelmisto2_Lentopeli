@@ -5,7 +5,7 @@ from routes.auth import auth
 import os
 from routes.pelit import pelit
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder="../Frontend", static_url_path="")
 app.secret_key = os.environ["SECRET_KEY"]
 app.register_blueprint(auth)
 app.register_blueprint(pelit)
