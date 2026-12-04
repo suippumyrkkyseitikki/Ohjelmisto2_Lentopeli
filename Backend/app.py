@@ -2,8 +2,11 @@ from database import luo_yhteys
 from flask import Flask, jsonify
 import mysql.connector
 from routes.auth import auth
-app = Flask(__name__)
+import os
 
+app = Flask(__name__)
+app.secret_key = os.environ["SECRET_KEY"]
+app.register_blueprint(auth)
 @app.route("/")
 def etusivu():
     return "Backend toimii!"
@@ -28,3 +31,6 @@ def tietokantatesti():
         return {
             "virhe": str(virhe)
         }, 500
+
+if __name__ == "__main__":
+    app.run(debug=True)
