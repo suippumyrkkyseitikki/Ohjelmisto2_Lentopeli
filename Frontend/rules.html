@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Lentokenttäpelin säännöt: maine, raha, tarkastukset ja matkustaminen.">
+  <title>Lentokenttäpeli - Ohjeet</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#sisalto">Siirry sisältöön</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="home.html">
+        <img src="img/logo.svg" alt="" width="46" height="46">
+        <span>Lentokenttäpeli</span>
+      </a>
+      <nav class="main-nav" aria-label="Päävalikko">
+        <ul>
+          <li><a href="home.html">Etusivu</a></li>
+          <li><a href="game.html">Peli</a></li>
+          <li><a href="rules.html" aria-current="page">Ohjeet</a></li>
+          <li><a href="kirjaudu.html">Kirjaudu</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="sisalto">
+    <h1>Pelin ohjeet</h1>
+
+    <section class="intro">
+      <h2>Työpäivä</h2>
+      <p>
+        Jokaisessa työpäivässä tulee 5 matkustajaa. Kun olet tarkastanut kaikki viisi,
+        päivä päättyy ja näet, paljonko rahaa ja mainetta sait.
+        Ensimmäinen päivä on tutoriaali. Siinä mainetta ei voi menettää, joten voit opetella rauhassa.
+      </p>
+    </section>
+
+    <section>
+      <h2>Kolme tarkastusta</h2>
+      <ol>
+        <li>
+          <strong>Matkalaukku:</strong> laukussa on 3–7 tavaraa. Jos laukussa on kielletty tavara, hylkää laukku.
+        </li>
+        <li>
+          <strong>Passi:</strong> passin viimeinen käyttöpäivä ei saa olla mennyt.
+          Joillakin lentokentillä on myös kiellettyjä kansalaisuuksia. Ne näkyvät Työohjeessa.
+        </li>
+        <li>
+          <strong>Lentolippu:</strong> lipun etunimen ja sukunimen pitää olla samat kuin passissa.
+          Lipun lentokentän pitää olla sama kuin kenttä, jossa työskentelet.
+        </li>
+      </ol>
+      <h3>Näin tarkastat</h3>
+      <p>
+        Valitse laukulle, passille ja lipulle <strong>Hyväksy</strong> tai <strong>Hylkää</strong>.
+        Paina sitten <strong>Vahvista päätös</strong>.
+      </p>
+    </section>
+
+    <section>
+      <h2>Maine ja raha</h2>
+      <table>
+        <caption class="sr-only">Maine ja raha</caption>
+        <thead>
+          <tr><th scope="col">Tilanne</th><th scope="col">Maine</th><th scope="col">Raha</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Oikea päätös (yksi tarkastus)</td><td>+3</td><td>-</td></tr>
+          <tr><td>Väärä päätös (yksi tarkastus)</td><td>-3</td><td>-</td></tr>
+          <tr><td>Kaikki 3 tarkastusta oikein</td><td>+9</td><td>+50 €</td></tr>
+          <tr><td>Yksikin tarkastus väärin</td><td>enintään +6</td><td>0 €</td></tr>
+          <tr><td>Koko päivä täydellinen (5 matkustajaa)</td><td>+45</td><td>+250 €</td></tr>
+        </tbody>
+      </table>
+      <p>Maine on 0–100 jokaisessa maanosassa. Pelissä ei voi hävitä.</p>
+    </section>
+
+    <section>
+      <h2>Matkustaminen</h2>
+      <table>
+        <thead>
+          <tr><th scope="col">Minne</th><th scope="col">Hinta</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Toiselle kentälle samassa maanosassa</td><td>150 €</td></tr>
+          <tr><td>Uuteen maanosaan (vaatii 100 mainetta)</td><td>150 € + 200 € avausmaksu</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Kun matkustat uuteen maanosaan, maineesi alkaa taas nollasta.
+        Päivän päätteeksi valitset kohteen <strong>kartalta</strong>: klikkaa kenttää tai valitse se listasta.
+        Voit myös jäädä samalle kentälle, se ei maksa mitään.
+        Peli päättyy, kun olet saanut 100 mainetta kaikissa maanosissa.
+      </p>
+    </section>
+
+
+
+    <div class="btn-row">
+      <a class="btn" href="game.html">Pelaamaan</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Lentokenttäpeli</p>
+  </footer>
+</body>
+</html>

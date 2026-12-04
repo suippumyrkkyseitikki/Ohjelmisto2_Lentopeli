@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Pelaa turvatarkastajaa: tarkista matkustajien laukut, passit ja liput.">
+  <title>Lentokenttäpeli - Peli</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/tallennus.js"></script>
+  <script defer src="js/game.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#sisalto">Siirry sisältöön</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="home.html">
+        <img src="img/logo.svg" alt="" width="46" height="46">
+        <span>Lentokenttäpeli</span>
+      </a>
+      <nav class="main-nav" aria-label="Päävalikko">
+        <ul>
+          <li><a href="home.html">Etusivu</a></li>
+          <li><a href="game.html" aria-current="page">Peli</a></li>
+          <li><a href="rules.html">Ohjeet</a></li>
+          <li><a href="kirjaudu.html">Kirjaudu</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="sisalto">
+    <p class="error-box" id="virhe-viesti" role="alert" hidden></p>
+
+    <p id="tallennus-tieto"></p>
+
+    <dl class="status-board">
+      <div><dt>Päivä</dt><dd id="t-paiva">1</dd></div>
+      <div><dt>Maanosa</dt><dd id="t-maanosa">Eurooppa</dd></div>
+      <div><dt>Kenttä</dt><dd id="t-kentta">EFHK</dd></div>
+      <div><dt>Maine</dt><dd id="t-maine">0/100</dd></div>
+      <div><dt>Raha</dt><dd id="t-raha">0 €</dd></div>
+    </dl>
+
+    <!-- 1. Tervetuloa -->
+    <section class="nakyma panel" id="nakyma-tervetuloa" hidden>
+      <h1>Tervetuloa!</h1>
+      <p>Olet turvatarkastaja. Tarkista jokaisen matkustajan laukku, passi ja lentolippu.</p>
+      <p>Ensimmäinen päivä on tutoriaali. Siinä et menetä mainetta.</p>
+      <button type="button" class="btn" id="aloita-nappi">Aloita työpäivä</button>
+    </section>
+
+    <!-- 2. Tarkastus -->
+    <section class="nakyma" id="nakyma-tarkastus" hidden>
+      <h2 id="matkustaja-otsikko">Matkustaja</h2>
+      <p class="tip" id="vihje" hidden></p>
+
+      <div class="panel">
+        <h3>Työohje</h3>
+        <p>Työpaikka: <strong id="ohje-kentta"></strong></p>
+        <p>Tänään: <strong id="ohje-pvm"></strong></p>
+        <p>Kielletyt kansalaisuudet: <strong id="ohje-kansalaisuudet"></strong></p>
+        <p>Kielletyt tavarat:</p>
+        <ul class="tavarat" id="ohje-tavarat"></ul>
+      </div>
+
+      <div class="cards">
+        <section class="panel">
+          <h3>🧳 Matkalaukku</h3>
+          <ul id="laukku-tavarat"></ul>
+          <button type="button" class="btn valinta" id="laukku-hyvaksy">Hyväksy</button>
+          <button type="button" class="btn valinta" id="laukku-hylkaa">Hylkää</button>
+        </section>
+        <section class="panel">
+          <h3>🛂 Passi</h3>
+          <p>Nimi: <strong id="passi-nimi"></strong></p>
+          <p>Kansalaisuus: <strong id="passi-maa"></strong></p>
+          <p>Voimassa asti: <strong id="passi-voimassa"></strong></p>
+          <button type="button" class="btn valinta" id="passi-hyvaksy">Hyväksy</button>
+          <button type="button" class="btn valinta" id="passi-hylkaa">Hylkää</button>
+        </section>
+        <section class="panel">
+          <h3>🎫 Lentolippu</h3>
+          <p>Nimi: <strong id="lippu-nimi"></strong></p>
+          <p>Lentokenttä: <strong id="lippu-kentta"></strong></p>
+          <button type="button" class="btn valinta" id="lippu-hyvaksy">Hyväksy</button>
+          <button type="button" class="btn valinta" id="lippu-hylkaa">Hylkää</button>
+        </section>
+      </div>
+
+      <button type="button" class="btn" id="vahvista-nappi" disabled>Vahvista päätös</button>
+    </section>
+
+    <!-- 3. Tulos -->
+    <section class="nakyma panel" id="nakyma-tulos" hidden>
+      <h2>Tulos</h2>
+      <ul id="tulos-lista"></ul>
+      <p id="tulos-boarding"></p>
+      <button type="button" class="btn" id="seuraava-nappi">Jatka</button>
+    </section>
+
+    <!-- 4. Työpäivän päätös -->
+    <section class="nakyma panel" id="nakyma-paiva" hidden>
+      <h2>Työpäivä päättyi</h2>
+      <p id="paiva-teksti"></p>
+      <button type="button" class="btn" id="kohde-nappi">Valitse uusi kohde</button>
+    </section>
+
+    <!-- 5. Uusi kohde -->
+    <section class="nakyma panel" id="nakyma-kohde" hidden>
+      <h2>Valitse uusi kohde</h2>
+      <p>Valitse kenttä kartalta tai listasta.</p>
+      <div id="kohde-kartta"></div>
+      <div class="btn-row" id="kohde-lista"></div>
+      <button type="button" class="btn" id="jaa-nappi">Jää tälle kentälle (0 €)</button>
+    </section>
+
+    <!-- 6. Voitto -->
+    <section class="nakyma panel" id="nakyma-voitto" hidden>
+      <h2>Onnittelut, voitit pelin!</h2>
+      <p>Sait 100 mainetta kaikissa maanosissa. Lataa sivu uudelleen, jos haluat pelata uudestaan.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Lentokenttäpeli</p>
+  </footer>
+</body>
+</html>
