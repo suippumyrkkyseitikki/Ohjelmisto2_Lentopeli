@@ -1,19 +1,21 @@
 
 
+
 :root {
-     #102B43;
-     #0C2336;
-     #183B5B;
-     #1B3C55;
-     #315D7D;
-     #D6A94B;
-     #E8C875;
-     #FFFFFF;
-     #B8C7D6;
-     #65D9A5;
-     #B85C5C;
-    panel-radius: 10px;
-    panel-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    --navy: #102B43;
+    --navy-deep: #0C2336;
+    --blue: #183B5B;
+    --blue-light: #1B3C55;
+    --border: #315D7D;
+    --gold: #D6A94B;
+    --gold-light: #E8C875;
+    --text: #FFFFFF;
+    --muted: #B8C7D6;
+    --success: #65D9A5;
+    --danger: #B85C5C;
+    --panel-radius: 10px;
+    --panel-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+
 }
 
 * {
