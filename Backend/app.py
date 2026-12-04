@@ -2,7 +2,6 @@ from database import luo_yhteys
 from flask import Flask, jsonify
 import mysql.connector
 from routes.auth import auth
-
 app = Flask(__name__)
 
 @app.route("/")
@@ -14,8 +13,6 @@ def test():
     return jsonify({
         "viesti": "Flask-backend toimii!"
     })
-
-
 
 @app.route("/api/tietokantatesti")
 def tietokantatesti():
@@ -31,6 +28,3 @@ def tietokantatesti():
         return {
             "virhe": str(virhe)
         }, 500
-
-if __name__ == "__main__":
-        app.run(debug=True)
