@@ -17,6 +17,14 @@
 /*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
 
 --
+-- Current Database: `flight_game`
+--
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `flight_game` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */;
+
+USE `flight_game`;
+
+--
 -- Table structure for table `airport`
 --
 
@@ -71292,6 +71300,36 @@ COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
+-- Table structure for table `kayttaja`
+--
+
+DROP TABLE IF EXISTS `kayttaja`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `kayttaja` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `kayttajatunnus` varchar(50) NOT NULL,
+  `salasana_hash` varchar(255) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `kayttajatunnus` (`kayttajatunnus`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `kayttaja`
+--
+
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
+LOCK TABLES `kayttaja` WRITE;
+/*!40000 ALTER TABLE `kayttaja` DISABLE KEYS */;
+INSERT INTO `kayttaja` VALUES
+(1,'testipelaaja','scrypt:32768:8:1$urF7fxVl6zCtC9Ue$3216baf3f36b617bc3fe9eb5102f8b865721a499a2612b86754ec61999f1989c0f0f593829ba531bf027f0c2de26af035c1935b9b40b1457b6463c44d9356fea');
+/*!40000 ALTER TABLE `kayttaja` ENABLE KEYS */;
+UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
+
+--
 -- Table structure for table `maanosa_maine`
 --
 
@@ -71316,7 +71354,13 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `maanosa_maine` WRITE;
 /*!40000 ALTER TABLE `maanosa_maine` DISABLE KEYS */;
 INSERT INTO `maanosa_maine` VALUES
-(1,'EU',8);
+(1,'EU',8),
+(2,'AF',0),
+(2,'AS',0),
+(2,'EU',0),
+(2,'NA',0),
+(2,'OC',0),
+(2,'SA',0);
 /*!40000 ALTER TABLE `maanosa_maine` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -71438,10 +71482,18 @@ CREATE TABLE `pelaaja` (
   `raha` int(11) DEFAULT 0,
   `lentokentan_ident` varchar(40) DEFAULT NULL,
   `paiva` int(11) DEFAULT 1,
+  `kayttaja_id` int(11) DEFAULT NULL,
+  `matkustaja_maara` int(11) NOT NULL DEFAULT 0,
+  `nykyinen_matkustaja_id` int(11) DEFAULT NULL,
+  `matkalaukku_tarkastettu` tinyint(1) NOT NULL DEFAULT 0,
+  `passi_tarkastettu` tinyint(1) NOT NULL DEFAULT 0,
+  `lentolippu_tarkastettu` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `lentokentan_ident` (`lentokentan_ident`),
-  CONSTRAINT `1` FOREIGN KEY (`lentokentan_ident`) REFERENCES `airport` (`ident`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+  KEY `fk_pelaaja_kayttaja` (`kayttaja_id`),
+  CONSTRAINT `1` FOREIGN KEY (`lentokentan_ident`) REFERENCES `airport` (`ident`),
+  CONSTRAINT `fk_pelaaja_kayttaja` FOREIGN KEY (`kayttaja_id`) REFERENCES `kayttaja` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -71452,7 +71504,8 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `pelaaja` WRITE;
 /*!40000 ALTER TABLE `pelaaja` DISABLE KEYS */;
 INSERT INTO `pelaaja` VALUES
-(1,'Testipelaaja',0,'EFHK',1);
+(1,'Testipelaaja',0,'EFHK',1,NULL,0,NULL,0,0,0),
+(2,'Testipeli',0,'EFHK',1,1,0,NULL,0,0,0);
 /*!40000 ALTER TABLE `pelaaja` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
@@ -71521,4 +71574,4 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-11-30 10:37:06
+-- Dump completed on 2026-12-04 13:23:09
