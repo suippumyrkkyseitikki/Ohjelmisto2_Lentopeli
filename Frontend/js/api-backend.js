@@ -1,8 +1,7 @@
 'use strict';
 
 
-// Yhteys taustapalveluun (Python, Flask). Käytetään fetch-komentoa ja async/await-rakennetta.
-// Taustapalvelu hakee tiedot tietokannasta ja palauttaa ne JSON-muodossa.
+
 
 const API_OSOITE = '';
 

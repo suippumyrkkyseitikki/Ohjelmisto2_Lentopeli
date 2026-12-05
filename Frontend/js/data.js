@@ -14,7 +14,7 @@ const KIELLETYT_TAVARAT = [
   { nimi: 'Pippurisumute', emoji: '💨' }
 ];
 
-// Maanosien koodit (kuten tietokannassa) ja suomenkieliset nimet
+// Maanosien koodit
 const MAANOSAT = {
   EU: 'Eurooppa',
   AS: 'Aasia',
@@ -24,5 +24,5 @@ const MAANOSAT = {
   OC: 'Oseania'
 };
 
-// Maanosien koodit listana (käytetään silmukoissa)
+// Maanosien koodit listana
 const MAANOSA_KOODIT = ['EU', 'AS', 'NA', 'SA', 'AF', 'OC'];

@@ -1,6 +1,6 @@
 'use strict';
 
-// Lentokenttäpeli: pelin logiikka
+
 
 // ---------- Pelin tila ----------
 let paiva = 1;
@@ -14,9 +14,11 @@ let matkustaja = null;
 let valinnat = {};        // true = hyväksy, false = hylkää
 let paivanMaine = 0;
 let paivanRaha = 0;
+let tarkistetaan = false;
 const TANAAN = '2026-12-04';   // pelin päivämäärä (vuosi-kuukausi-päivä)
 
 const OSAT = ['laukku', 'passi', 'lippu'];
+const HAHMOT = ['img/hahmo1.png', 'img/hahmo2.png', 'img/hahmo3.png'];
 const OSIEN_NIMET = { laukku: 'Matkalaukku', passi: 'Passi', lippu: 'Lentolippu' };
 
 // Ensimmäinen päivä on tutoriaali: jokaisella matkustajalla on eri asia
@@ -31,19 +33,18 @@ const VIHJEET = [
 
 
 
-// Näyttää yhden näkymän ja piilottaa muut
 function naytaNakyma(nimi) {
   const nakymat = document.querySelectorAll('.nakyma');
   for (let i = 0; i < nakymat.length; i++) {
-    nakymat[i].hidden = (nakymat[i].id !== nimi);
+    nakymat[i].classList.toggle('piilossa', nakymat[i].id !== nimi);
   }
-  document.getElementById('virhe-viesti').hidden = true;
+  document.getElementById('virhe-viesti').classList.toggle('piilossa', true);
 }
 
 function naytaVirhe(teksti) {
   const laatikko = document.getElementById('virhe-viesti');
   laatikko.innerText = teksti;
-  laatikko.hidden = false;
+  laatikko.classList.toggle('piilossa', false);
 }
 
 function haeKentta(icao) {
@@ -85,10 +86,18 @@ async function uusiMatkustaja() {
 function naytaMatkustaja() {
   const tiedot = haeKentta(kentta);
 
+  // Arvotaan matkustajan kuva
+  const luku = Math.floor(Math.random() * HAHMOT.length);
+  document.getElementById('hahmo').src = HAHMOT[luku];
+
   // Työohje
   document.getElementById('ohje-kentta').innerText = tiedot.nimi + ' (' + kentta + ')';
   document.getElementById('ohje-pvm').innerText = TANAAN;
-  document.getElementById('ohje-kansalaisuudet').innerText = tiedot.kielletyt.join(', ');
+  let maat = '';
+  for (let i = 0; i < tiedot.kielletyt.length; i++) {
+    maat += tiedot.kielletyt[i] + ' ';
+  }
+  document.getElementById('ohje-kansalaisuudet').innerText = maat;
   let kielletyt = '';
   for (let i = 0; i < KIELLETYT_TAVARAT.length; i++) {
     kielletyt += '<li>' + KIELLETYT_TAVARAT[i].emoji + ' ' + KIELLETYT_TAVARAT[i].nimi + '</li>';
@@ -109,9 +118,9 @@ function naytaMatkustaja() {
   document.getElementById('lippu-nimi').innerText = matkustaja.lippuEtunimi + ' ' + matkustaja.lippuSukunimi;
   document.getElementById('lippu-kentta').innerText = matkustaja.lippuKentta;
 
-  document.getElementById('matkustaja-otsikko').innerText = '🧍 Matkustaja ' + (nro + 1) + '/5';
+  document.getElementById('matkustaja-otsikko').innerText = 'Matkustaja ' + (nro + 1) + '/5';
   const vihje = document.getElementById('vihje');
-  vihje.hidden = (paiva !== 1);
+  vihje.classList.toggle('piilossa', paiva !== 1);
   vihje.innerText = 'Tutoriaali: ' + VIHJEET[nro];
 
   // Poistetaan edelliset valinnat
@@ -119,7 +128,6 @@ function naytaMatkustaja() {
   for (let i = 0; i < napit.length; i++) {
     napit[i].classList.toggle('valittu', false);
   }
-  document.getElementById('vahvista-nappi').disabled = true;
 
   paivitaTilarivi();
   naytaNakyma('nakyma-tarkastus');
@@ -131,25 +139,28 @@ function valitse(osa, hyvaksy) {
 
   document.getElementById(osa + '-hyvaksy').classList.toggle('valittu', hyvaksy);
   document.getElementById(osa + '-hylkaa').classList.toggle('valittu', !hyvaksy);
-
-  // Vahvista-nappi toimii, kun kaikki kolme on valittu
-  document.getElementById('vahvista-nappi').disabled = (valinnat.laukku === undefined ||
-    valinnat.passi === undefined || valinnat.lippu === undefined);
 }
 
 // Kysytään backendilta oikeat vastaukset ja lasketaan maine ja raha
 async function vahvista() {
-  const nappi = document.getElementById('vahvista-nappi');
-  nappi.disabled = true;   // estää tuplaklikkauksen
+  if (valinnat.laukku === undefined || valinnat.passi === undefined || valinnat.lippu === undefined) {
+    alert('Valitse ensin Hyväksy tai Hylkää kaikille kolmelle.');
+    return;
+  }
+  if (tarkistetaan) {
+    return;   // estää tuplaklikkauksen
+  }
+  tarkistetaan = true;
   let tarkistus;
   try {
     tarkistus = await lahetaPalvelimelle('/api/tarkista',
       { matkustaja: matkustaja, kentta: kentta, pvm: TANAAN });
   } catch (virhe) {
     naytaVirhe(virhe.message);
-    nappi.disabled = false;
+    tarkistetaan = false;
     return;
   }
+  tarkistetaan = false;
 
   let rivit = '';
   let oikein = 0;
@@ -229,9 +240,6 @@ function aloitaUusiPaiva() {
 
 // ---------- Matkustaminen ----------
 
-let kartta = null;
-let merkit = null;
-
 // Näyttää 5 kenttää samasta maanosasta ja (jos maine on 100) uudet maanosat
 function naytaKohteet() {
   naytaNakyma('nakyma-kohde');
@@ -265,51 +273,22 @@ function naytaKohteet() {
       }
     }
   }
-  piirraKartta(kohteet);
 }
 
 // Lisää listaan yhden matkustusnapin
 function lisaaKohdeNappi(teksti, hinta, valinta) {
   const nappi = document.createElement('button');
-  nappi.className = 'btn btn-secondary';
+  nappi.classList.toggle('btn', true);
+  nappi.classList.toggle('btn-secondary', true);
   nappi.innerText = teksti;
-  nappi.disabled = (raha < hinta);
   nappi.addEventListener('click', function () {
-    matkusta(valinta);
+    if (raha < hinta) {
+      alert('Rahasi eivät riitä.');
+    } else {
+      matkusta(valinta);
+    }
   });
   document.getElementById('kohde-lista').appendChild(nappi);
-}
-
-// Piirtää kartalle oman kentän ja kohteet. Kohdetta klikkaamalla voi matkustaa.
-function piirraKartta(kohteet) {
-  if (typeof L === 'undefined') {
-    document.getElementById('kohde-kartta').hidden = true;   // karttakirjasto ei latautunut
-    return;
-  }
-  if (kartta === null) {
-    kartta = L.map('kohde-kartta');
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      { attribution: 'Kuvat &copy; Esri' }).addTo(kartta);
-    merkit = L.layerGroup().addTo(kartta);
-  }
-  kartta.invalidateSize();
-  merkit.clearLayers();
-
-  const oma = haeKentta(kentta);
-  kartta.setView([oma.lat, oma.lon], 4);
-  L.marker([oma.lat, oma.lon]).bindTooltip('Olet täällä').addTo(merkit);
-
-  for (let i = 0; i < kohteet.length; i++) {
-    const k = kohteet[i];
-    const piste = L.circleMarker([k.lat, k.lon], { color: '#ffc933' });
-    piste.bindTooltip(k.kaupunki + ' - 150 €');
-    piste.on('click', function () {
-      if (raha >= 150 && confirm('Matkustetaanko: ' + k.kaupunki + ' (150 €)?')) {
-        matkusta({ kohde: k.icao });
-      }
-    });
-    piste.addTo(merkit);
-  }
 }
 
 let matkalla = false;     // estää tuplaklikkauksen

@@ -1,6 +1,6 @@
 'use strict';
 
-// Etusivun kartta (Leaflet), kuten materiaalin BOM-DOM-event-luvussa
+
 
 async function piirraKartta() {
   await haeLentokentat();
