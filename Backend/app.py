@@ -4,6 +4,8 @@ from database import luo_yhteys
 from flask import Flask, jsonify
 import mysql.connector
 from routes.auth import auth
+from routes.pelit import pelit
+from routes.peli import peli
 
 
 load_dotenv()
@@ -11,6 +13,8 @@ load_dotenv()
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY")
 app.register_blueprint(auth)
+app.register_blueprint(pelit)
+app.register_blueprint(peli)
 
 @app.route("/")
 def etusivu():
