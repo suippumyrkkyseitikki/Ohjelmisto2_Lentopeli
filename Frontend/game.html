@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Pelaa turvatarkastajaa: tarkista matkustajien laukut, passit ja liput.">
   <title>Lentokenttäpeli - Peli</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="css/style.css">
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script defer src="js/api.js"></script>
   <script defer src="js/data.js"></script>
   <script defer src="js/tallennus.js"></script>
@@ -34,7 +32,7 @@
   </header>
 
   <main id="sisalto">
-    <p class="error-box" id="virhe-viesti" role="alert" hidden></p>
+    <p class="error-box piilossa" id="virhe-viesti" role="alert"></p>
 
     <p id="tallennus-tieto"></p>
 
@@ -47,7 +45,7 @@
     </dl>
 
     <!-- 1. Tervetuloa -->
-    <section class="nakyma panel" id="nakyma-tervetuloa" hidden>
+    <section class="nakyma panel piilossa" id="nakyma-tervetuloa">
       <h1>Tervetuloa!</h1>
       <p>Olet turvatarkastaja. Tarkista jokaisen matkustajan laukku, passi ja lentolippu.</p>
       <p>Ensimmäinen päivä on tutoriaali. Siinä et menetä mainetta.</p>
@@ -55,9 +53,10 @@
     </section>
 
     <!-- 2. Tarkastus -->
-    <section class="nakyma" id="nakyma-tarkastus" hidden>
+    <section class="nakyma piilossa" id="nakyma-tarkastus">
       <h2 id="matkustaja-otsikko">Matkustaja</h2>
-      <p class="tip" id="vihje" hidden></p>
+      <img id="hahmo" src="img/hahmo1.png" alt="Matkustaja" width="150">
+      <p class="tip piilossa" id="vihje"></p>
 
       <div class="panel">
         <h3>Työohje</h3>
@@ -92,11 +91,11 @@
         </section>
       </div>
 
-      <button type="button" class="btn" id="vahvista-nappi" disabled>Vahvista päätös</button>
+      <button type="button" class="btn" id="vahvista-nappi">Vahvista päätös</button>
     </section>
 
     <!-- 3. Tulos -->
-    <section class="nakyma panel" id="nakyma-tulos" hidden>
+    <section class="nakyma panel piilossa" id="nakyma-tulos">
       <h2>Tulos</h2>
       <ul id="tulos-lista"></ul>
       <p id="tulos-boarding"></p>
@@ -104,23 +103,22 @@
     </section>
 
     <!-- 4. Työpäivän päätös -->
-    <section class="nakyma panel" id="nakyma-paiva" hidden>
+    <section class="nakyma panel piilossa" id="nakyma-paiva">
       <h2>Työpäivä päättyi</h2>
       <p id="paiva-teksti"></p>
       <button type="button" class="btn" id="kohde-nappi">Valitse uusi kohde</button>
     </section>
 
     <!-- 5. Uusi kohde -->
-    <section class="nakyma panel" id="nakyma-kohde" hidden>
+    <section class="nakyma panel piilossa" id="nakyma-kohde">
       <h2>Valitse uusi kohde</h2>
-      <p>Valitse kenttä kartalta tai listasta.</p>
-      <div id="kohde-kartta"></div>
+      <p>Valitse kenttä listasta.</p>
       <div class="btn-row" id="kohde-lista"></div>
       <button type="button" class="btn" id="jaa-nappi">Jää tälle kentälle (0 €)</button>
     </section>
 
     <!-- 6. Voitto -->
-    <section class="nakyma panel" id="nakyma-voitto" hidden>
+    <section class="nakyma panel piilossa" id="nakyma-voitto">
       <h2>Onnittelut, voitit pelin!</h2>
       <p>Sait 100 mainetta kaikissa maanosissa. Lataa sivu uudelleen, jos haluat pelata uudestaan.</p>
     </section>
