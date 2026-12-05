@@ -1,9 +1,8 @@
-/* Lentokenttäpeli: tyylit
-   Värit: sininen #0b2545, keltainen #ffc933, tausta #e9eef5 */
+
 
 body { margin: 0; font-family: Arial, sans-serif; font-size: 18px; background-color: #e9eef5; }
 h1, h2, h3, a { color: #0b2545; }
-[hidden] { display: none !important; }
+.piilossa { display: none !important; }
 .sr-only, .skip-link { position: absolute; left: -9999px; }
 
 /* Yläpalkki ja alapalkki */
@@ -30,7 +29,6 @@ main { max-width: 1000px; margin: 0 auto; padding: 16px; }
   cursor: pointer;
 }
 .btn-secondary, .valinta { background-color: white; }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .valinta.valittu { background-color: #0b2545; color: white; }
 
 /* Laatikot */
@@ -47,7 +45,7 @@ main { max-width: 1000px; margin: 0 auto; padding: 16px; }
 .tavarat { display: flex; flex-wrap: wrap; gap: 16px; list-style: none; padding: 0; }
 
 /* Kartat */
-#kartta, #kohde-kartta { height: 400px; border: 3px solid #0b2545; }
+#kartta { height: 400px; border: 3px solid #0b2545; }
 
 /* Taulukot */
 table { border-collapse: collapse; background-color: white; }

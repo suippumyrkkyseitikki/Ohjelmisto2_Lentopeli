@@ -10,7 +10,7 @@ async function lataaPeli() {
     }
     let pelit = await vastaus.json();
 
-    // Jos pelaajalla ei ole vielä peliä, luodaan uusi
+
     if (pelit.length === 0) {
       vastaus = await fetch('/api/pelit', {
         method: 'POST',
