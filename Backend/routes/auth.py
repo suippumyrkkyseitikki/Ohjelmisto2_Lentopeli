@@ -24,7 +24,7 @@ def rekisteroidy():
     kursori = yhteys.cursor(dictionary=True)
 
     try:
-        #Tarkistaa onko käyttäjätunnus jo käytössö
+        #Tarkistaa onko se käyttäjätunnus jo käytössö
         kursori.execute(
             "Select id From kayttaja where kayttajatunnus = %s",
             (kayttajatunnus,)
@@ -89,6 +89,7 @@ def kirjaudu():
         if kayttaja is None:
             return jsonify({"virhe": "Virheellinen käyttäjätunnus tai salasana"}), 401
 
+
         #Tarkistaa salasanan
         if not check_password_hash(kayttaja["salasana_hash"], salasana):
             return jsonify({"virhe": "Virheellinen käyttäjätunnus tai salasana"}), 401
@@ -101,3 +102,12 @@ def kirjaudu():
     finally:
         kursori.close()
         yhteys.close()
+
+#ULOSKIRJAUTUMINEN
+@auth.route("/api/uloskirjaudu", methods=["POST"])
+def uloskirjaudu():
+    session.clear()
+
+    return jsonify({
+        "viesti": "Uloskirjautuminen onnistui!"
+    }), 200

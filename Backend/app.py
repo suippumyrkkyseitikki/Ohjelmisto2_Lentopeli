@@ -1,17 +1,13 @@
-import os
-from dotenv import load_dotenv
 from database import luo_yhteys
 from flask import Flask, jsonify
 import mysql.connector
+import os
 from routes.auth import auth
 from routes.pelit import pelit
 from routes.peli import peli
 
-
-load_dotenv()
-
-app = Flask(__name__)
-app.secret_key = os.getenv("SECRET_KEY")
+app = Flask(__name__, static_folder="../Frontend", static_url_path="")
+app.secret_key = os.environ["SECRET_KEY"]
 app.register_blueprint(auth)
 app.register_blueprint(pelit)
 app.register_blueprint(peli)
@@ -25,8 +21,6 @@ def test():
     return jsonify({
         "viesti": "Flask-backend toimii!"
     })
-
-
 
 @app.route("/api/tietokantatesti")
 def tietokantatesti():
@@ -44,6 +38,4 @@ def tietokantatesti():
         }, 500
 
 if __name__ == "__main__":
-        app.run(debug=True)
-
-auth = Blueprint("auth", __name__)
+    app.run(debug=True)

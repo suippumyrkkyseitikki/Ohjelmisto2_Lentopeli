@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Lentokenttäpelin säännöt: maine, raha, tarkastukset ja matkustaminen.">
+  <title>Lentokenttäpeli - Kirjaudu</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/kirjaudu.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#sisalto">Siirry sisältöön</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="home.html">
+        <img src="img/logo.svg" alt="" width="46" height="46">
+        <span>Lentokenttäpeli</span>
+      </a>
+      <nav class="main-nav" aria-label="Päävalikko">
+        <ul>
+          <li><a href="home.html">Etusivu</a></li>
+          <li><a href="game.html">Peli</a></li>
+          <li><a href="rules.html">Ohjeet</a></li>
+          <li><a href="kirjaudu.html">Kirjaudu</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="sisalto">
+    <h1>Kirjaudu</h1>
+    <form class="panel" id="lomake">
+      <p><label for="tunnus">Käyttäjätunnus</label> <input type="text" id="tunnus" required></p>
+      <p><label for="salasana">Salasana</label> <input type="password" id="salasana" required></p>
+      <button type="submit" class="btn">Kirjaudu</button>
+      <button type="button" class="btn btn-secondary" id="rekisteroidy">Rekisteröidy</button>
+      <button type="button" class="btn btn-secondary" id="ulos">Kirjaudu ulos</button>
+      <p id="viesti" role="status"></p>
+    </form>
+    <p><a class="btn" href="game.html">Pelaamaan</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Lentokenttäpeli</p>
+  </footer>
+</body>
+</html>
