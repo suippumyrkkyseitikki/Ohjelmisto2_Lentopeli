@@ -9,11 +9,19 @@ async function piirraKartta() {
     attribution: '&copy; OpenStreetMap'
   }).addTo(kartta);
 
-  for (let i = 0; i < LENTOKENTAT.length; i++) {
-    const kentta = LENTOKENTAT[i];
-    L.marker([kentta.lat, kentta.lon]).addTo(kartta)
-      .bindPopup(kentta.kaupunki + ' (' + kentta.icao + ')');
-  }
+  const ryhmat = new L.MarkerClusterGroup({
+    chunkedLoading: true,
+    maxClusterRadius: 55,
+    showCoverageOnHover: false,
+    clusterLabel: ryhma => `${ryhma.getChildCount()} lentokenttää`
+  });
+  const merkit = LENTOKENTAT.map(kentta =>
+    L.marker([kentta.lat, kentta.lon])
+      .bindPopup(kentta.kaupunki + ' (' + kentta.icao + ')')
+  );
+
+  ryhmat.addLayers(merkit);
+  kartta.addLayer(ryhmat);
 }
 
 async function kaynnista() {
