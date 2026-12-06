@@ -11,7 +11,6 @@ MAANOSAT = {
     "OC": "Oseania"
 }
 
-
 # Haetaan yksittäisen lentokentän tiedot
 def hae_lentokentta(icao_koodi):
     yhteys = luo_yhteys()
@@ -30,7 +29,6 @@ def hae_lentokentta(icao_koodi):
     finally:
         kursori.close()
         yhteys.close()
-
 
 # Haetaan maanosan keskisuuret ja suuret lentokentät
 def hae_maanosan_lentokentat(maanosa):
