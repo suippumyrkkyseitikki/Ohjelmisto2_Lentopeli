@@ -1,6 +1,6 @@
 # Lentokenttäpeli – frontend
 
-Frontend toimii Flask-backendin kautta. Avaa sivut Flask-palvelimen osoitteesta, älä Live Serverillä, jotta kirjautumisen istuntoeväste toimii.
+Frontend toimii Flask-backendin kautta.
 
 ## Pelin käyttöliittymän vastuut
 
@@ -18,4 +18,4 @@ Frontend toimii Flask-backendin kautta. Avaa sivut Flask-palvelimen osoitteesta,
 - `GET /api/kohteet` sallittujen maanosien ja lentokenttien hakuun
 - `POST /api/matkusta` kentän vaihtamiseen ja uuden päivän aloittamiseen
 
-Käynnistä Flask backend-projektin ohjeiden mukaan ja avaa esimerkiksi `/kirjaudu.html` tai `/game.html` samalla palvelimella.
+
