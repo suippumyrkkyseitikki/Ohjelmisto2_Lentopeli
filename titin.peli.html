@@ -1,463 +1,138 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EFHK Border Control</title>
-
-    <link rel="stylesheet" href="peli-.css">
-    <script src="peli.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turvatarkastus</title>
+  <link rel="stylesheet" href="/static/style.css">
 </head>
-<div id="resultPopup" class="popup hidden">
-    <div class="popup-content result-popup">
-        <h2>TARKASTUKSEN TULOKSET</h2>
-
-        <div class="result-row">
-            <span>Matkatavarat</span>
-            <strong id="baggagePoints">0</strong>
-        </div>
-
-        <div class="result-row">
-            <span>Passi</span>
-            <strong id="passportPoints">0</strong>
-        </div>
-
-        <div class="result-row">
-            <span>Lentolippu</span>
-            <strong id="ticketPoints">0</strong>
-        </div>
-
-        <hr>
-
-        <div class="result-row">
-            <span>Maineen muutos</span>
-            <strong id="totalPoints">0</strong>
-        </div>
-
-        <div class="result-row">
-            <span>Rahaa ansaittu</span>
-            <strong id="earnedMoney">0 €</strong>
-        </div>
-
-        <button id="closeResultPopup">JATKA</button>
-    </div>
-</div>
 <body>
 
-<header>
-    <h1>EFHK BORDER CONTROL</h1>
-    <p>Helsinki-Vantaan kansainvälinen lentoasema</p>
-</header>
+  <header class="ylapalkki" id="ylapalkki" hidden>
+    <div class="otsikko">
+      <span class="logo" aria-hidden="true">✈</span>
+      <h1>Turvatarkastus</h1>
+    </div>
+    <dl class="tiedot">
+      <div><dt>Päivä</dt><dd id="t-paiva">1</dd></div>
+      <div><dt>Maanosa</dt><dd id="t-maanosa">–</dd></div>
+      <div><dt>Kenttä</dt><dd id="t-kentta">–</dd></div>
+      <div><dt>Matkustaja</dt><dd id="t-matkustaja">1/5</dd></div>
+    </dl>
+    <div class="maine" role="progressbar" aria-label="Maine"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="maine-palkki">
+      <div class="maine-otsikko"><span>Maine</span><span id="maine-teksti">0/100</span></div>
+      <div class="maine-raide"><div class="maine-taytto" id="maine-taytto"></div></div>
+    </div>
+  </header>
 
-<main>
-
-    <div id="passportPopup" class="popup hidden">
-        <div class="popup-content passport-document">
-
-            <button id="closePassport" class="close-button">✕</button>
-
-            <div class="passport-header">
-                <p>INTERNATIONAL AIRPORT AUTHORITY</p>
-                <h2>TRAVEL DOCUMENT</h2>
-                <div class="passport-emblem">✦</div>
-                <h1>PASSPORT</h1>
-                <p>MATKUSTUSASIAKIRJA</p>
-            </div>
-
-            <div class="passport-body">
-
-                <div class="passport-photo">
-                    <span>VALOKUVA</span>
-                </div>
-
-                <div class="passport-info">
-
-                    <div>
-                        <p>ASIAKIRJATYYPPI</p>
-                        <span>P</span>
-                    </div>
-
-                    <div>
-                        <p>KANSALAISUUS</p>
-                        <span id="passportPopupNationality"></span>
-                    </div>
-                    <div>
-                        <p>MYÖNTÄJÄMAA</p>
-                        <span id="passportPopupCountry"></span>
-                    </div>
-                    <div>
-                        <p>SUKUNIMI JA ETUNIMET</p>
-                        <span id="passportPopupName"></span>
-                    </div>
-
-                    <div>
-                        <p>PASSIN NUMERO</p>
-                        <span id="passportPopupNumber"></span>
-                    </div>
-
-                    <div>
-                        <p>SYNTYMÄAIKA</p>
-                        <span id="passportPopupBirth"></span>
-                    </div>
-
-                    <div>
-                        <p>VOIMASSA ASTI</p>
-                        <span id="passportPopupExpiry"></span>
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="passport-footer">
-                <p>INTERNATIONAL AIRPORT AUTHORITY</p>
-                <p>TRAVEL DOCUMENT</p>
-            </div>
-
+  <main id="peli">
+      
+    <section class="ikkuna" id="naytto-alku" hidden>
+      <h2>Tervetuloa!</h2>
+      <p>Työskentelet lentokentällä turvatarkastustehtävissä. Tavoitteenasi on päästä työskentelemään jokaisessa maanosassa.</p>
+      <p>Saat oikein suoritetuista työtehtävistä rahaa ja mainetta. Kun mainetta on kertynyt tarpeeksi, pääset matkustamaan seuraavaan maanosaan.</p>
+      <p>Tulet työpäivän aikana tarkastamaan matkustajien laukkuja, passeja ja lippuja.</p>
+      <p class="varoitus">On tärkeää, ettet päästä vaarallisia tai kiellettyjä esineitä lentokoneisiin!</p>
+      <button class="nappi iso" id="aloita-nappi">Aloita työpäivä</button>
+    </section>
+      
+    <section id="naytto-tarkastus" hidden>
+      <div class="matkustaja-kortti">
+        <div>
+          <p class="pieni">Jonossa</p>
+          <h2 id="m-nimi">–</h2>
         </div>
-    </div>
-<div id="ticketPopup" class="popup hidden">
-    <div class="popup-content">
-        <img src="logo.svg" alt="Pelin logo" class="boarding-logo">
-        <h2>LENTOLIPPU</h2>
+        <p class="kansalaisuus">Kansalaisuus: <strong id="m-kansalaisuus">–</strong></p>
+      </div>
 
-        <p><strong>Matkustajan nimi:</strong> <span id="ticketPassengerName"></span></p>
+      <div class="asiakirjat">
 
-        <p><strong>Lipun numero:</strong> <span id="ticketNumber"></span></p>
+        <article class="asiakirja matkalaukku" id="kortti-matkalaukku">
+          <h3>Matkalaukku</h3>
+          <ul class="tavarat" id="tavarat"></ul>
+          <details class="kielletyt">
+            <summary>Kielletyt tavarat</summary>
+            <ul id="kielletyt"></ul>
+          </details>
+          <p class="kysymys">Meneekö tarkastus läpi?</p>
+          <div class="napit" data-asiakirja="matkalaukku">
+            <button class="nappi hyvaksy" data-hyvaksy="1">Päästä läpi</button>
+            <button class="nappi hylkaa" data-hyvaksy="0">Pysäytä</button>
+          </div>
+          <div class="tulos" hidden></div>
+        </article>
 
-        <p><strong>Lennon numero:</strong> <span id="ticketFlightNumber"></span></p>
+        <article class="asiakirja passi" id="kortti-passi">
+          <h3>Passi</h3>
+          <dl class="kentat">
+            <div><dt>Nimi</dt><dd id="p-nimi"></dd></div>
+            <div><dt>Passin numero</dt><dd id="p-numero"></dd></div>
+            <div><dt>Kansalaisuus</dt><dd id="p-kansalaisuus"></dd></div>
+            <div><dt>Syntymäaika</dt><dd id="p-syntynyt"></dd></div>
+            <div><dt>Passi vanhenee</dt><dd id="p-vanhenee"></dd></div>
+          </dl>
+          <p class="tanaan">Tänään on <strong id="p-tanaan"></strong></p>
+          <p class="kysymys">Onko tiedot oikein?</p>
+          <div class="napit" data-asiakirja="passi">
+            <button class="nappi hyvaksy" data-hyvaksy="1">Hyväksy</button>
+            <button class="nappi hylkaa" data-hyvaksy="0">Hylkää</button>
+          </div>
+          <div class="tulos" hidden></div>
+        </article>
 
-        <p><strong>Määränpää:</strong> <span id="ticketDestination"></span></p>
+        <article class="asiakirja lippu" id="kortti-lippu">
+          <h3>Lentolippu</h3>
+          <dl class="kentat">
+            <div><dt>Nimi</dt><dd id="l-nimi"></dd></div>
+            <div><dt>Lentokenttä</dt><dd id="l-kentta"></dd></div>
+            <div><dt>Päivä</dt><dd id="l-paiva"></dd></div>
+          </dl>
+          <p class="tanaan">Työpiste: <strong id="l-tyopiste"></strong> · päivä <strong id="l-tanaan-paiva"></strong></p>
+          <p class="kysymys">Onko lentolippu oikein?</p>
+          <div class="napit" data-asiakirja="lippu">
+            <button class="nappi hyvaksy" data-hyvaksy="1">Hyväksy</button>
+            <button class="nappi hylkaa" data-hyvaksy="0">Hylkää</button>
+          </div>
+          <div class="tulos" hidden></div>
+        </article>
 
-        <p>Päivämäärä: <span id="ticketDate">-</span></p>
+      </div>
 
-        <button id="closeTicket">SULJE</button>
-    </div>
-</div>
-<section id="accountScreen" class="welcome-screen">
-    <h2>PELAAJATILI</h2>
-    <p>Kirjaudu sisään tai luo uusi käyttäjätili.</p>
-
-    <label for="accountUsername">Käyttäjätunnus</label>
-    <input
-        type="text"
-        id="accountUsername"
-        placeholder="Käyttäjätunnus"
-        autocomplete="username"
-    >
-
-    <label for="accountPassword">Salasana</label>
-    <input
-        type="password"
-        id="accountPassword"
-        placeholder="Salasana"
-        autocomplete="current-password"
-    >
-
-    <div class="menu-buttons">
-        <button id="loginButton">KIRJAUDU SISÄÄN</button>
-        <button id="registerButton">REKISTERÖIDY</button>
-    </div>
-
-    <p id="accountMessage"></p>
-</section>
-
-    <section id="welcomeScreen" class="welcome-screen" hidden>
-        <h2>Tervetuloa Helsinki-Vantaan lentoasemalle!</h2>
-        <p>Työskentele lentokentän turvatarkastajana ja etene urallasi ympäri maailmaa.</p>
-
-        <div class="menu-buttons">
-            <button id="newGame">UUSI PELI</button>
-            <button id="continueGame">JATKA PELIÄ</button>
-            <button id="instructions">OHJEET</button>
-        </div>
+      <div class="alapalkki">
+        <p id="virhe" class="virhe" role="alert" hidden></p>
+        <button class="nappi iso" id="seuraava-nappi" hidden>Seuraava matkustaja</button>
+      </div>
+    </section>
+      
+    <section class="ikkuna" id="naytto-paivan-loppu" hidden>
+      <h2 id="pl-otsikko">Päivä päättyi</h2>
+      <p id="pl-teksti"></p>
+      <button class="nappi iso" id="jatka-nappi">Jatka</button>
     </section>
 
-    <section id="instructionsScreen" class="welcome-screen" hidden>
-        <h2>PELIN OHJEET</h2>
-
-        <p>
-            Tervetuloa Helsinki-Vantaan lentoasemalle!
-            Työskentelet lentokentän turvatarkastustehtävissä.
-        </p>
-
-        <h3>Tavoitteesi</h3>
-        <p>
-            Tavoitteenasi on päästä työskentelemään jokaisessa maanosassa.
-            Ansaitset oikein suoritetuista työtehtävistä rahaa ja mainetta.
-            Kun mainetta on kertynyt tarpeeksi, pääset matkustamaan seuraavaan maanosaan.
-        </p>
-
-        <h3>Matkustajien tarkastaminen</h3>
-        <p>
-            Työpäivän aikana tarkastat matkustajien passeja, lentolippuja ja matkatavaroita.
-        </p>
-
-        <h3>Kielletyt tavarat</h3>
-        <p>
-            Älä päästä vaarallisia tai kiellettyjä esineitä lentokoneisiin.
-            Tutustu ennen työpäivää annettavaan kiellettyjen tavaroiden listaan.
-        </p>
-
-        <h3>Työtehtävien suorittaminen</h3>
-        <p>
-            Tarkasta matkustajan tiedot ja tavarat huolellisesti.
-            Tee lopuksi päätös siitä, hyväksytäänkö matkustaja vai hylätäänkö hänet.
-        </p>
-
-        <button id="backToMenuFromInstructions">TAKAISIN VALIKKOON</button>
-    </section>
-<section id="tutorialScreen" hidden>
-    <div class="tutorial-content">
-
-        <div class="tutorial-header">
-            <span>EFHK / NEW EMPLOYEE ORIENTATION</span>
-            <h2>ENSIMMÄINEN TYÖPÄIVÄ</h2>
-            <p>Tervetuloa Helsinki-Vantaan lentoaseman turvatarkastajaksi.</p>
-        </div>
-
-        <h3>TUTUSTU TARKASTUKSIIN</h3>
-
-        <div class="tutorial-grid">
-
-            <div class="tutorial-card">
-                <span>01</span>
-                <h4>PASSI</h4>
-                <p>Tarkista henkilötiedot, kansalaisuus ja passin voimassaolo.</p>
-            </div>
-
-            <div class="tutorial-card">
-                <span>02</span>
-                <h4>LENTOLIPPU</h4>
-                <p>Varmista, että nimi ja määränpää täsmäävät.</p>
-            </div>
-
-            <div class="tutorial-card">
-                <span>03</span>
-                <h4>MATKATAVARAT</h4>
-                <p>Tarkista laukku ja etsi mahdollisia kiellettyjä tavaroita.</p>
-            </div>
-
-        </div>
-
-        <div class="tutorial-rules">
-            <h3>TUTORIAALIN SÄÄNNÖT</h3>
-            <div class="tutorial-grid">
-                <p>Oikea päätös: <strong>+3 mainetta</strong></p>
-                <p>Väärä päätös: <strong>0 mainetta</strong></p>
-                <p>Kaikki kategoriat oikein: <strong>+50 €</strong></p>
-            </div>
-        </div>
-
-        <button id="startTutorial">ALOITA TUTORIAALI</button>
-
-    </div>
-</section>
-    <section id="gameScreen" hidden>
-        <div id="moneyDisplay">RAHA: 0 €</div>
-  <button id="nextPassenger">SEURAAVA MATKUSTAJA</button>
-        <div class="game-header">
-            <h2>MATKUSTAJATARKASTUS</h2>
-            <p>Matkustaja <span id="passengerCounter">1/5</span></p>
-        </div>
-<div id="tutorialProgress" class="tutorial-progress" hidden>
-    TUTORIAALI – HARJOITUSKIERROS
-    <span id="tutorialStep">1/4</span>
-</div>
-        <div class="inspection-layout">
-
-            <div class="workstation-column">
-
-                <section class="panel passenger-info-panel">
-                    <h3>MATKUSTAJAN TIEDOT</h3>
-
-                    <p>Nimi: <span id="passengerName"></span></p>
-                    <p>Kansalaisuus: <span id="nationality"></span></p>
-                    <p>Lennon numero: <span id="flightNumber"></span></p>
-                    <p>Määränpää: <span id="destination"></span></p>
-
-                      <button id="showPassport">Näytä passi</button>
-                    <button id="showTicket">NÄYTÄ LENTOLIPPU</button>
-                </section>
-
-                <section class="panel scanner-panel">
-                <div class="panel-heading">
-                <h3>ASIAKIRJASKANNERI</h3>
-                <button class="help-button" data-help="documentScanner">?</button>
-                </div>
-
-                    <div class="scanner-display">
-                        <div class="scanner-line"></div>
-                        <p>ASIAKIRJOJEN TARKASTUS</p>
-                    </div>
-                </section>
-
-            </div>
-
-
-            <div class="workstation-column">
-
-                <section class="panel baggage-panel">
-                    <div class="panel-heading">
-                 <h3>MATKATAVAROIDEN TARKASTUS</h3>
-                <button class="help-button" data-help="baggageScanner">?</button>
-                </div>
-
-                    <div class="scanner-status">
-                        <span>EFHK / BAGGAGE SCANNER</span>
-                        <span class="scanner-active">● JÄRJESTELMÄ AKTIIVINEN</span>
-                    </div>
-
-                    <div class="baggage-xray">
-                        <div class="xray-label">X-RAY SCAN</div>
-                        <div id="baggageItems"></div>
-                        <div class="xray-scan-line"></div>
-                    </div>
-
-                    <div class="baggage-information">
-                        <h4>HAVAITUT TAVARAT</h4>
-                        <p>Tarkasta läpivalaisussa näkyvät matkatavarat.</p>
-                    </div>
-
-                    <div class="inspection-result">
-                        <h4>TARKASTUKSEN TILA</h4>
-                        <p id="baggageMessage">Odottaa tarkastusta...</p>
-                    </div>
-                </section>
-
-
-                <section class="panel cargo-panel">
-                    <h3>RAHTI</h3>
-
-                    <div id="cargoItems"></div>
-
-                    <div class="inspection-result">
-                        <h4>TARKASTUKSEN TILA</h4>
-                        <p id="cargoMessage">Odottaa tarkastusta...</p>
-                    </div>
-
-                    <button id="showForbiddenItems">
-                        NÄYTÄ KIELLETYT TAVARAT
-                    </button>
-                </section>
-
-            </div>
-
-            <div class="workstation-column">
-
-                <section class="panel">
-                    <h3>TARKASTUSLISTA</h3>
-
-                    <label>
-                        <input type="checkbox" id="passportCheck">
-                        Passi tarkastettu
-                    </label>
-
-                    <label>
-                        <input type="checkbox" id="cargoCheck">
-                        Kiellettyjen tavaroiden lista tarkastettu
-                    </label>
-
-                    <label>
-                        <input type="checkbox" id="baggageCheck">
-                        Matkatavarat tarkastettu
-                    </label>
-
-                    <label>
-                        <input type="checkbox" id="ticketCheck">
-                        Lentolippu tarkastettu
-                    </label>
-
-                    <div class="inspection-result">
-                        <h4>PASSIN TARKASTUKSEN TILA</h4>
-                        <p id="passportMessage">Odottaa tarkastusta...</p>
-                    </div>
-
-                    <div class="inspection-result">
-                        <h4>LENTOLIPUN TARKASTUKSEN TILA</h4>
-                        <p id="ticketMessage">Odottaa tarkastusta...</p>
-                    </div>
-
-                    <div class="inspection-decisions">
-
-                        <div class="category-decision">
-                            <h3>Matkatavarat</h3>
-                            <button id="baggageAccept">Hyväksy</button>
-                            <button id="baggageReject">Hylkää</button>
-                        </div>
-
-                        <div class="category-decision">
-                            <h3>Passi</h3>
-                            <button id="passportAccept">Hyväksy</button>
-                            <button id="passportReject">Hylkää</button>
-                        </div>
-
-                        <div class="category-decision">
-                            <h3>Lentolippu</h3>
-                            <button id="ticketAccept">Hyväksy</button>
-                            <button id="ticketReject">Hylkää</button>
-                        </div>
-
-                    </div>
-                </section>
-
-
-                <section class="panel decision-panel">
-                    <h3>PÄÄTÖS</h3>
-
-                    <button id="approvePassenger">
-                        HYVÄKSY MATKUSTAJA
-                    </button>
-
-                    <button id="rejectPassenger">
-                        HYLKÄÄ MATKUSTAJA
-                    </button>
-
-                    <p id="decisionMessage"></p>
-                </section>
-
-            </div>
-
-        </div>
+    
+    <section class="ikkuna" id="naytto-maanosa" hidden>
+      <h2>Onnittelut!</h2>
+      <p id="mv-teksti"></p>
+      <p>Valitse uusi maanosa:</p>
+      <div class="valinnat" id="maanosa-valinnat"></div>
     </section>
 
-    <section id="endDayScreen" class="welcome-screen" hidden>
-        <h2>TYÖPÄIVÄ PÄÄTTYNYT</h2>
-
-        <p>Hyväksytyt matkustajat: <span id="approvedResult">0</span></p>
-        <p>Hylätyt matkustajat: <span id="rejectedResult">0</span></p>
-        <p>Tarkastetut matkustajat: <span id="totalResult">0</span></p>
-        <p>Ansaittu raha: <span id="moneyResult">0</span> €</p>
-        <p>Maine: <span id="reputationResult">0</span></p>
-
-        <button id="returnToMenu">PALAUTA VALIKKOON</button>
+    
+    <section class="ikkuna" id="naytto-kentta" hidden>
+      <h2>Valitse uusi lentokenttä</h2>
+      <div class="valinnat" id="kentta-valinnat"></div>
     </section>
-<div id="tutorialPopup" class="popup" hidden>
-    <div class="popup-content">
-        <h2 id="tutorialTitle">Tervetuloa!</h2>
-        <p id="tutorialText"></p>
-        <button id="tutorialContinue">YMMÄRRÄN</button>
-    </div>
-</div>
-    <div id="forbiddenItemsPopup" class="popup" hidden>
-        <div class="popup-content">
-            <h2>Kielletyt tavarat</h2>
+      
+    <section class="ikkuna" id="naytto-voitto" hidden>
+      <h2>Voitit pelin!</h2>
+      <p>Olet saavuttanut 100 mainetta kaikissa maanosissa.</p>
+      <button class="nappi iso" id="uusi-peli-nappi">Pelaa uudelleen</button>
+    </section>
 
-            <ul>
-                <li>"Kokis"/Huumausaineet</li>
-                <li>Aseet</li>
-                <li>Räjähteet ja ilotulitteet</li>
-                <li>Teräaseet</li>
-                <li>Vaaralliset kemikaalit</li>
-                <li>Väärennetyt asiakirjat</li>
-            </ul>
+  </main>
 
-            <button id="closeForbiddenItems">Sulje</button>
-        </div>
-    </div>
-
-</main>
-
+  <script src="/static/peli.js"></script>
 </body>
 </html>
