@@ -117,8 +117,53 @@
 
         </div>
     </div>
+<div id="ticketPopup" class="popup hidden">
+    <div class="popup-content">
+        <img src="logo.svg" alt="Pelin logo" class="boarding-logo">
+        <h2>LENTOLIPPU</h2>
 
-    <section id="welcomeScreen" class="welcome-screen">
+        <p><strong>Matkustajan nimi:</strong> <span id="ticketPassengerName"></span></p>
+
+        <p><strong>Lipun numero:</strong> <span id="ticketNumber"></span></p>
+
+        <p><strong>Lennon numero:</strong> <span id="ticketFlightNumber"></span></p>
+
+        <p><strong>Määränpää:</strong> <span id="ticketDestination"></span></p>
+
+        <p>Päivämäärä: <span id="ticketDate">-</span></p>
+
+        <button id="closeTicket">SULJE</button>
+    </div>
+</div>
+<section id="accountScreen" class="welcome-screen">
+    <h2>PELAAJATILI</h2>
+    <p>Kirjaudu sisään tai luo uusi käyttäjätili.</p>
+
+    <label for="accountUsername">Käyttäjätunnus</label>
+    <input
+        type="text"
+        id="accountUsername"
+        placeholder="Käyttäjätunnus"
+        autocomplete="username"
+    >
+
+    <label for="accountPassword">Salasana</label>
+    <input
+        type="password"
+        id="accountPassword"
+        placeholder="Salasana"
+        autocomplete="current-password"
+    >
+
+    <div class="menu-buttons">
+        <button id="loginButton">KIRJAUDU SISÄÄN</button>
+        <button id="registerButton">REKISTERÖIDY</button>
+    </div>
+
+    <p id="accountMessage"></p>
+</section>
+
+    <section id="welcomeScreen" class="welcome-screen" hidden>
         <h2>Tervetuloa Helsinki-Vantaan lentoasemalle!</h2>
         <p>Työskentele lentokentän turvatarkastajana ja etene urallasi ympäri maailmaa.</p>
 
@@ -210,15 +255,8 @@
     </div>
 </section>
     <section id="gameScreen" hidden>
-<section id="tutorialComplete" hidden>
-    <div class="tutorial-content">
-        <h2>TUTORIAALI SUORITETTU!</h2>
-        <p>Olet valmis aloittamaan varsinaisen työvuorosi.</p>
-        <button id="startActualGame">ALOITA VARSINAINEN PELI</button>
-    </div>
-</section>
-        <button id="nextPassenger">SEURAAVA MATKUSTAJA</button>
-
+        <div id="moneyDisplay">RAHA: 0 €</div>
+  <button id="nextPassenger">SEURAAVA MATKUSTAJA</button>
         <div class="game-header">
             <h2>MATKUSTAJATARKASTUS</h2>
             <p>Matkustaja <span id="passengerCounter">1/5</span></p>
@@ -231,16 +269,16 @@
 
             <div class="workstation-column">
 
-                <section class="panel">
+                <section class="panel passenger-info-panel">
                     <h3>MATKUSTAJAN TIEDOT</h3>
 
                     <p>Nimi: <span id="passengerName"></span></p>
                     <p>Kansalaisuus: <span id="nationality"></span></p>
-                    <p>Lipun numero: <span id="ticketNumber"></span></p>
                     <p>Lennon numero: <span id="flightNumber"></span></p>
                     <p>Määränpää: <span id="destination"></span></p>
 
                       <button id="showPassport">Näytä passi</button>
+                    <button id="showTicket">NÄYTÄ LENTOLIPPU</button>
                 </section>
 
                 <section class="panel scanner-panel">
@@ -262,7 +300,7 @@
 
                 <section class="panel baggage-panel">
                     <div class="panel-heading">
-                 <h3>MATKATAVAROIDEN LÄPIVALAISEMINEN</h3>
+                 <h3>MATKATAVAROIDEN TARKASTUS</h3>
                 <button class="help-button" data-help="baggageScanner">?</button>
                 </div>
 
