@@ -1,50 +1,33 @@
 'use strict';
 
-// Hakee kirjautuneen pelaajan pelin backendista. Käyttää game.js:n muuttujia.
+// Hakee tai luo kirjautuneelle käyttäjälle pelin.
 async function lataaPeli() {
   const tieto = document.getElementById('tallennus-tieto');
-  try {
-    let vastaus = await fetch('/api/pelit');
-    if (!vastaus.ok) {
-      throw new Error('Et ole kirjautunut');
-    }
-    let pelit = await vastaus.json();
+  let pelit = await haePalvelimelta('/api/pelit');
 
-
-    if (pelit.length === 0) {
-      vastaus = await fetch('/api/pelit', {
-        method: 'POST',
-        headers: { 'Content-type': 'application/json' },
-        body: JSON.stringify({ nimi: 'Pelaaja' })
-      });
-      if (!vastaus.ok) {
-        throw new Error('Pelin luonti epäonnistui');
-      }
-      vastaus = await fetch('/api/pelit');
-      pelit = await vastaus.json();
-    }
-
-    vastaus = await fetch('/api/pelit/' + pelit[0].id);
-    if (!vastaus.ok) {
-      throw new Error('Pelin haku epäonnistui');
-    }
-    const peli = await vastaus.json();
-
-    paiva = peli.paiva;
-    raha = peli.raha;
-    const tiedot = haeKentta(peli.lentokentan_ident);
-    if (tiedot) {
-      kentta = tiedot.icao;
-      maanosa = tiedot.maanosa;
-    }
-    for (let i = 0; i < peli.maanosat.length; i++) {
-      if (peli.maanosat[i].maanosa === maanosa) {
-        maine = peli.maanosat[i].maine;
-      }
-    }
-    paivitaTilarivi();
-    tieto.innerText = 'Peli haettiin tietokannasta. Edistymistä ei vielä tallenneta.';
-  } catch (virhe) {
-    tieto.innerText = 'Pelaat ilman tallennusta. Kirjaudu, niin peli haetaan tietokannasta.';
+  if (pelit.length === 0) {
+    await lahetaPalvelimelle('/api/pelit', { nimi: 'Pelaaja' });
+    pelit = await haePalvelimelta('/api/pelit');
   }
+
+  if (pelit.length === 0) {
+    throw new Error('Pelitallennusta ei voitu luoda.');
+  }
+
+  peliId = pelit[0].id;
+  const peli = await haePalvelimelta('/api/pelit/' + peliId);
+
+  paiva = peli.paiva;
+  nro = peli.matkustaja_maara;
+  kentta = peli.lentokentan_ident;
+
+  const kentanTiedot = haeKentta(kentta);
+  maanosa = kentanTiedot ? kentanTiedot.maanosa : 'EU';
+
+  const maineTiedot = (peli.maanosat || []).find(
+    (rivi) => rivi.maanosa === maanosa
+  );
+  maine = maineTiedot ? maineTiedot.maine : 0;
+  paivitaTilarivi();
+  tieto.textContent = 'Peli tallentuu automaattisesti tietokantaan.';
 }
