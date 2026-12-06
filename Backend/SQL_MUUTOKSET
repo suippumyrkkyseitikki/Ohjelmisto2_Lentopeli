@@ -1,0 +1,16 @@
+kIRJAUTUMISTA JA PELITALLENNUKSIA VARTEN LUOTU TAULUT
+
+
+CREATE TABLE kayttaja(
+id INT AUTO_INCREMENT PRIMARY KEY,
+kayttajatunnus VARCHAR(50) NOT NULL UNIQUE,
+salasana_hash VARCHAR(255) NOT NULL
+);
+
+ALTER TABLE pelaaja
+ADD COLUMN kayttaja_id INT;
+
+ALTER TABLE pelaaja
+ADD CONSTRAINT fk_pelaaja_kayttaja
+FOREIGN KEY (kayttaja_id)
+REFERENCES kayttaja(id);
