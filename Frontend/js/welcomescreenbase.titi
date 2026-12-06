@@ -89,7 +89,7 @@ const decisionButtons = Object.fromEntries(
     }])
 );
 
-// Which passenger field fills which element in the passport popup.
+
 const passportFields = {
     passportPopupName: "name",
     passportPopupNationality: "nationality",
@@ -145,10 +145,6 @@ const decisions = { baggage: null, passport: null, ticket: null };
 
 const currentPassenger = () => game.passengers[game.index];
 
-/* ---------- UI helpers ---------- */
-
-// Some popups hide with the `hidden` attribute and some with a `.hidden`
-// class, so set both.
 function setVisible(node, visible) {
     node.hidden = !visible;
     node.classList.toggle("hidden", !visible);
@@ -272,9 +268,6 @@ function showEndOfDay() {
     $("reputationResult").textContent = game.reputation;
 }
 
-/* ---------- Rules ---------- */
-
-// Compares calendar days only; the time of day is ignored.
 function isTodayOrLater(value) {
     const date = new Date(value);
     if (!value || Number.isNaN(date.getTime())) return false;
@@ -315,7 +308,6 @@ function getValidity(passenger) {
 }
 
 function scoreInspection(validity, finalDecisionCorrect) {
-    // No penalties during the tutorial passenger.
     const wrong = game.tutorialActive ? 0 : WRONG_POINTS;
 
     const points = {};
@@ -401,9 +393,6 @@ function completeTutorial() {
         "ALOITA PELI"
     );
 }
-
-/* ---------- Server ---------- */
-
 async function api(path, { method = "GET", body, error = "Pyyntö epäonnistui." } = {}) {
     let response;
 
@@ -447,8 +436,6 @@ function mapPassengers(rows) {
     }));
 }
 
-// Same seed gives the same order, so a saved game reloads its passengers
-// in the order the player saw them.
 function seededShuffle(items, seed) {
     let state = seed >>> 0;
 
@@ -484,8 +471,6 @@ async function loadDayPassengers() {
 async function saveGame() {
     if (!game.id) return;
 
-    // Save the passenger who comes next, otherwise "continue" would hand the
-    // player the one they were just scored on again.
     const next = game.passengers[game.index + 1] ?? currentPassenger();
 
     try {
