@@ -1,68 +1,95 @@
 "use strict";
 
+const API_URL = "http://localhost:5000/api";
+
+const CORRECT_POINTS = 3;
+const WRONG_POINTS = -3;
+const PERFECT_REWARD = 50;
+
+const WAITING_TEXT = "Odottaa tarkastusta...";
+const NO_VALUE = "—";
+
+const FORBIDDEN_ITEMS = ["Ase", "Varavirtalähde", "Matkalaturi"];
+const FORBIDDEN_LABEL = "Kielletty tavara";
+
+const DECISION_CATEGORIES = ["baggage", "passport", "ticket"];
+
 const $ = id => document.getElementById(id);
 
 const el = {
-    forbiddenItemsPopup: $("forbiddenItemsPopup"),
-    passportPopup: $("passportPopup"),
-    ticketPopup: $("ticketPopup"),
-    ticketDate: $("ticketDate"),
-    tutorialPopup: $("tutorialPopup"),
-    tutorialTitle: $("tutorialTitle"),
-    tutorialText: $("tutorialText"),
-    tutorialContinue: $("tutorialContinue"),
-    passengerName: $("passengerName"),
-    nationality: $("nationality"),
-    ticketNumber: $("ticketNumber"),
-    flightNumber: $("flightNumber"),
-    destination: $("destination"),
-    passengerCounter: $("passengerCounter"),
-    baggageItems: $("baggageItems"),
-    cargoItems: $("cargoItems"),
-    passportCheck: $("passportCheck"),
-    baggageCheck: $("baggageCheck"),
-    cargoCheck: $("cargoCheck"),
-    ticketCheck: $("ticketCheck"),
-    passportMessage: $("passportMessage"),
-    ticketMessage: $("ticketMessage"),
-    decisionMessage: $("decisionMessage"),
     welcomeScreen: $("welcomeScreen"),
     gameScreen: $("gameScreen"),
     instructionsScreen: $("instructionsScreen"),
     endDayScreen: $("endDayScreen"),
     tutorialScreen: $("tutorialScreen"),
     accountScreen: $("accountScreen"),
+
+    passportPopup: $("passportPopup"),
+    ticketPopup: $("ticketPopup"),
+    resultPopup: $("resultPopup"),
+    forbiddenItemsPopup: $("forbiddenItemsPopup"),
+    tutorialPopup: $("tutorialPopup"),
+    tutorialTitle: $("tutorialTitle"),
+    tutorialText: $("tutorialText"),
+    tutorialContinue: $("tutorialContinue"),
+
+    passengerName: $("passengerName"),
+    nationality: $("nationality"),
+    ticketNumber: $("ticketNumber"),
+    ticketDate: $("ticketDate"),
+    flightNumber: $("flightNumber"),
+    destination: $("destination"),
+    passengerCounter: $("passengerCounter"),
+    baggageItems: $("baggageItems"),
+    cargoItems: $("cargoItems"),
+    decisionMessage: $("decisionMessage"),
+    moneyDisplay: $("moneyDisplay"),
+
     accountUsername: $("accountUsername"),
     accountPassword: $("accountPassword"),
     accountMessage: $("accountMessage")
 };
 
-const checks = {
-    baggage: el.baggageCheck,
-    passport: el.passportCheck,
-    ticket: el.ticketCheck,
-    cargo: el.cargoCheck
-};
-
-const decisions = {
-    baggage: null,
-    passport: null,
-    ticket: null
-};
-
-const decisionButtons = {
-    baggage: ["baggageAccept", "baggageReject"],
-    passport: ["passportAccept", "passportReject"],
-    ticket: ["ticketAccept", "ticketReject"]
-};
-
-const checklist = [
-    [el.baggageCheck, $("baggageMessage"), "Matkatavarat tarkastettu!"],
-    [el.cargoCheck, $("cargoMessage"), "Rahtitiedot tarkastettu!"],
-    [el.passportCheck, el.passportMessage, "Passi tarkastettu!"],
-    [el.ticketCheck, el.ticketMessage, "Lentolippu tarkastettu!"]
+const screens = [
+    el.welcomeScreen,
+    el.gameScreen,
+    el.instructionsScreen,
+    el.endDayScreen,
+    el.tutorialScreen,
+    el.accountScreen
 ];
 
+const inspections = {
+    baggage: {
+        check: $("baggageCheck"),
+        message: $("baggageMessage"),
+        done: "Matkatavarat tarkastettu!"
+    },
+    cargo: {
+        check: $("cargoCheck"),
+        message: $("cargoMessage"),
+        done: "Rahtitiedot tarkastettu!"
+    },
+    passport: {
+        check: $("passportCheck"),
+        message: $("passportMessage"),
+        done: "Passi tarkastettu!"
+    },
+    ticket: {
+        check: $("ticketCheck"),
+        message: $("ticketMessage"),
+        done: "Lentolippu tarkastettu!"
+    }
+};
+
+const decisionButtons = Object.fromEntries(
+    DECISION_CATEGORIES.map(category => [category, {
+        accept: $(`${category}Accept`),
+        reject: $(`${category}Reject`)
+    }])
+);
+
+// Which passenger field fills which element in the passport popup.
 const passportFields = {
     passportPopupName: "name",
     passportPopupNationality: "nationality",
@@ -71,138 +98,64 @@ const passportFields = {
     passportPopupExpiry: "passportExpiry",
     passportPopupCountry: "issuingCountry"
 };
+const DATE_FIELDS = new Set(["dateOfBirth", "passportExpiry"]);
 
 const explanations = {
-    passport: [
-        "PASSIN TARKASTUS",
-        "Tarkista matkustajan henkilötiedot, kansalaisuus ja passin voimassaolo."
-    ],
-    ticket: [
-        "LENTOLIPUN TARKASTUS",
-        "Varmista, että lentolipun nimi vastaa passin nimeä ja tarkista määränpää."
-    ],
-    baggage: [
-        "MATKATAVAROIDEN TARKASTUS",
-        "Tutki matkatavarat ja tarkista, ettei mukana ole kiellettyjä tavaroita."
-    ],
-    cargo: [
-        "RAHDIN TARKASTUS",
-        "Tarkista ilmoitetut rahtitavarat ja niiden tiedot."
-    ],
-    documentScanner: [
-        "ASIAKIRJASKANNERI",
-        "Avaa matkustajan passi ja tarkista henkilötiedot sekä passin voimassaoloaika."
-    ],
-    baggageScanner: [
-        "MATKATAVARASKANNERI",
-        "Tutki matkustajan matkatavarat ja tarkista, mitä tavaroita laukussa on."
-    ]
+    passport: {
+        title: "PASSIN TARKASTUS",
+        text: "Tarkista matkustajan henkilötiedot, kansalaisuus ja passin voimassaolo."
+    },
+    ticket: {
+        title: "LENTOLIPUN TARKASTUS",
+        text: "Varmista, että lentolipun nimi vastaa passin nimeä ja tarkista määränpää."
+    },
+    baggage: {
+        title: "MATKATAVAROIDEN TARKASTUS",
+        text: "Tutki matkatavarat ja tarkista, ettei mukana ole kiellettyjä tavaroita."
+    },
+    cargo: {
+        title: "RAHDIN TARKASTUS",
+        text: "Tarkista ilmoitetut rahtitavarat ja niiden tiedot."
+    },
+    documentScanner: {
+        title: "ASIAKIRJASKANNERI",
+        text: "Avaa matkustajan passi ja tarkista henkilötiedot sekä passin voimassaoloaika."
+    },
+    baggageScanner: {
+        title: "MATKATAVARASKANNERI",
+        text: "Tutki matkustajan matkatavarat ja tarkista, mitä tavaroita laukussa on."
+    }
 };
 
-let passengers = [];
-let dayPassengers = [];
-let passenger = null;
-let currentPassenger = 0;
-let currentDay = 1;
-let currentGameId = null;
+const game = {
+    id: null,
+    day: 1,
+    passengers: [],
+    index: 0,
+    money: 0,
+    reputation: 0,
+    approved: 0,
+    rejected: 0,
+    tutorialActive: false,
+    tutorialDone: false,
+    decided: false
+};
 
-let tutorialActive = false;
-let tutorialCompleted = false;
-let isTutorialDay = true;
-let passengerDecided = false;
+const decisions = { baggage: null, passport: null, ticket: null };
 
-let approvedPassengers = 0;
-let rejectedPassengers = 0;
-let reputation = 0;
-let money = 0;
+const currentPassenger = () => game.passengers[game.index];
 
-function showPopup(title, text, buttonText = "SULJE") {
-    el.tutorialTitle.textContent = title;
-    el.tutorialText.textContent = text;
-    el.tutorialContinue.textContent = buttonText;
-    el.tutorialPopup.hidden = false;
-}
+/* ---------- UI helpers ---------- */
 
-function completeTutorial() {
-    tutorialCompleted = true;
-
-    showPopup(
-        "OPASTUS SUORITETTU!",
-        "Hienoa! Olet suorittanut perehdytyksen. Seuraavaksi pääset tarkastamaan oikeita matkustajia ja tekemään päätöksiä passien, matkatavaroiden ja lentolippujen perusteella.",
-        "ALOITA PELI"
-    );
-}
-
-function displayPassenger() {
-    el.passengerName.textContent = passenger.name;
-    el.nationality.textContent = passenger.nationality;
-    el.ticketNumber.textContent = passenger.ticketNumber;
-    el.ticketDate.textContent = formatDate(passenger.ticketDate);
-    el.flightNumber.textContent = passenger.flightNumber;
-
-    const destinationName = passenger.airportName || passenger.destination;
-    const destinationDetails = [
-        destinationName,
-        passenger.airportCity,
-        passenger.destinationCountry,
-        `(${passenger.destination})`
-    ].filter(Boolean);
-
-    el.destination.textContent = destinationDetails.join(", ");
-
-    el.passengerCounter.textContent =
-        `${currentPassenger + 1}/${dayPassengers.length}`;
-}
-
-function displayItems(items, container, className) {
-    container.innerHTML = (items || []).map(item => `
-        <div class="${className}">
-            <p><strong>${item[0]}</strong></p>
-            <p>${item[1]}</p>
-        </div>
-    `).join("");
-}
-
-function displayBaggage() {
-    displayItems(passenger.baggage, el.baggageItems, "baggage-item");
-}
-
-function displayCargo() {
-    displayItems(passenger.cargo, el.cargoItems, "cargo-item");
-}
-
-function displayAllItems() {
-    displayPassenger();
-    displayBaggage();
-    displayCargo();
-}
-
-function updateMoneyDisplay() {
-    $("moneyDisplay").textContent = `RAHA: ${money} €`;
-}
-
-function formatDate(date) {
-    if (!date) return "—";
-
-    const parsedDate = new Date(date);
-
-    if (isNaN(parsedDate.getTime())) return "—";
-
-    return [
-        String(parsedDate.getUTCDate()).padStart(2, "0"),
-        String(parsedDate.getUTCMonth() + 1).padStart(2, "0"),
-        parsedDate.getUTCFullYear()
-    ].join(".");
+// Some popups hide with the `hidden` attribute and some with a `.hidden`
+// class, so set both.
+function setVisible(node, visible) {
+    node.hidden = !visible;
+    node.classList.toggle("hidden", !visible);
 }
 
 function setScreen(screen) {
-    [
-        el.welcomeScreen,
-        el.gameScreen,
-        el.instructionsScreen,
-        el.endDayScreen,
-        el.tutorialScreen
-    ].forEach(item => item.hidden = item !== screen);
+    screens.forEach(item => setVisible(item, item === screen));
 }
 
 function setHelpButtons(visible) {
@@ -211,210 +164,273 @@ function setHelpButtons(visible) {
     });
 }
 
+function showPopup(title, text, buttonText = "SULJE") {
+    el.tutorialTitle.textContent = title;
+    el.tutorialText.textContent = text;
+    el.tutorialContinue.textContent = buttonText;
+    setVisible(el.tutorialPopup, true);
+}
+
+function updateMoneyDisplay() {
+    el.moneyDisplay.textContent = `RAHA: ${game.money} €`;
+}
+
+function signed(number) {
+    return number > 0 ? `+${number}` : String(number);
+}
+
+function formatDate(value) {
+    const date = new Date(value);
+    if (!value || Number.isNaN(date.getTime())) return NO_VALUE;
+
+    const day = String(date.getUTCDate()).padStart(2, "0");
+    const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+    return `${day}.${month}.${date.getUTCFullYear()}`;
+}
+
+function formatDestination(passenger) {
+    return [
+        passenger.airportName || passenger.destination,
+        passenger.airportCity,
+        passenger.destinationCountry,
+        `(${passenger.destination})`
+    ].filter(Boolean).join(", ");
+}
+
+function renderItems(items, container, className) {
+    container.replaceChildren(...items.map(([name, details]) => {
+        const box = document.createElement("div");
+        box.className = className;
+
+        const title = document.createElement("p");
+        const strong = document.createElement("strong");
+        strong.textContent = name;
+        title.append(strong);
+
+        const text = document.createElement("p");
+        text.textContent = details;
+
+        box.append(title, text);
+        return box;
+    }));
+}
+
+function renderPassenger() {
+    const passenger = currentPassenger();
+
+    el.passengerName.textContent = passenger.name;
+    el.nationality.textContent = passenger.nationality;
+    el.ticketNumber.textContent = passenger.ticketNumber;
+    el.ticketDate.textContent = formatDate(passenger.ticketDate);
+    el.flightNumber.textContent = passenger.flightNumber;
+    el.destination.textContent = formatDestination(passenger);
+    el.passengerCounter.textContent =
+        `${game.index + 1}/${game.passengers.length}`;
+
+    renderItems(passenger.baggage, el.baggageItems, "baggage-item");
+    renderItems(passenger.cargo, el.cargoItems, "cargo-item");
+}
+
 function resetInspection() {
-    checklist.forEach(([check, message]) => {
+    for (const { check, message } of Object.values(inspections)) {
         check.checked = false;
-        message.textContent = "Odottaa tarkastusta...";
-    });
+        message.textContent = WAITING_TEXT;
+    }
 
     el.decisionMessage.textContent = "";
-    passengerDecided = false;
+    game.decided = false;
 
-    Object.keys(decisions).forEach(category => {
+    for (const category of DECISION_CATEGORIES) {
         decisions[category] = null;
+        decisionButtons[category].accept.classList.remove("selected");
+        decisionButtons[category].reject.classList.remove("selected");
+    }
 
-        const [accept, reject] = decisionButtons[category];
-        $(accept).classList.remove("selected");
-        $(reject).classList.remove("selected");
-    });
-
-    el.passportPopup.classList.add("hidden");
-    el.ticketPopup.classList.add("hidden");
+    setVisible(el.passportPopup, false);
+    setVisible(el.ticketPopup, false);
 }
 
 function loadPassenger(index) {
-    passenger = dayPassengers[index];
-
-    if (!passenger) {
+    if (!game.passengers[index]) {
         alert("Matkustajia ei löytynyt.");
         return false;
     }
 
-    currentPassenger = index;
+    game.index = index;
     resetInspection();
-    displayAllItems();
+    renderPassenger();
     return true;
 }
 
-function checkBaggage() {
-    const forbiddenItems = [
-        "Ase",
-        "Varavirtalähde",
-        "Matkalaturi"
-    ];
+function showEndOfDay() {
+    setScreen(el.endDayScreen);
 
-    return !(passenger.baggage || []).some(item =>
-        item[1] === "Kielletty tavara" ||
-        forbiddenItems.includes(item[0])
+    $("approvedResult").textContent = game.approved;
+    $("rejectedResult").textContent = game.rejected;
+    $("totalResult").textContent = game.approved + game.rejected;
+    $("moneyResult").textContent = game.money;
+    $("reputationResult").textContent = game.reputation;
+}
+
+/* ---------- Rules ---------- */
+
+// Compares calendar days only; the time of day is ignored.
+function isTodayOrLater(value) {
+    const date = new Date(value);
+    if (!value || Number.isNaN(date.getTime())) return false;
+
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const target = Date.UTC(
+        date.getUTCFullYear(),
+        date.getUTCMonth(),
+        date.getUTCDate()
+    );
+
+    return target >= today;
+}
+
+function isBaggageValid(passenger) {
+    return !passenger.baggage.some(([name, note]) =>
+        note === FORBIDDEN_LABEL || FORBIDDEN_ITEMS.includes(name)
     );
 }
 
-function checkPassport() {
-    if (!passenger.passportExpiry) return false;
-
-    const expiryDate = new Date(passenger.passportExpiry);
-
-    if (isNaN(expiryDate.getTime())) return false;
-
-    const today = new Date();
-
-    const todayUTC = Date.UTC(
-        today.getFullYear(),
-        today.getMonth(),
-        today.getDate()
-    );
-
-    const expiryUTC = Date.UTC(
-        expiryDate.getUTCFullYear(),
-        expiryDate.getUTCMonth(),
-        expiryDate.getUTCDate()
-    );
-
-    return expiryUTC >= todayUTC;
+function isPassportValid(passenger) {
+    return isTodayOrLater(passenger.passportExpiry);
 }
 
-function checkTicket() {
-    if (!passenger.ticketDate) return false;
-
-    const ticketDate = new Date(passenger.ticketDate);
-
-    if (isNaN(ticketDate.getTime())) return false;
-
-    const today = new Date();
-
-    const todayUTC = Date.UTC(
-        today.getFullYear(),
-        today.getMonth(),
-        today.getDate()
-    );
-
-    const ticketUTC = Date.UTC(
-        ticketDate.getUTCFullYear(),
-        ticketDate.getUTCMonth(),
-        ticketDate.getUTCDate()
-    );
-
-    return passenger.ticketName === passenger.name &&
-        Boolean(passenger.destination) &&
-        ticketUTC >= todayUTC;
+function isTicketValid(passenger) {
+    return passenger.ticketName === passenger.name
+        && Boolean(passenger.destination)
+        && isTodayOrLater(passenger.ticketDate);
 }
 
-function checkPassenger() {
+function getValidity(passenger) {
     return {
-        baggage: decisions.baggage === checkBaggage(),
-        passport: decisions.passport === checkPassport(),
-        ticket: decisions.ticket === checkTicket()
+        baggage: isBaggageValid(passenger),
+        passport: isPassportValid(passenger),
+        ticket: isTicketValid(passenger)
     };
 }
 
-function allCategoriesDecided() {
-    return Object.values(decisions).every(value => value !== null);
-}
+function scoreInspection(validity, finalDecisionCorrect) {
+    // No penalties during the tutorial passenger.
+    const wrong = game.tutorialActive ? 0 : WRONG_POINTS;
 
-function calculateRewards(finalDecisionCorrect = true) {
-    const results = checkPassenger();
-
-    const points = Object.values(results).map(correct =>
-        correct ? 3 : isTutorialDay ? 0 : -3
-    );
-
-    const decisionPoints = finalDecisionCorrect ? 0 : isTutorialDay ? 0 : -3;
-
-    const totalPoints =
-        points.reduce((sum, value) => sum + value, 0) + decisionPoints;
-
-    const earnedMoney =
-        points.every(value => value === 3) && finalDecisionCorrect ? 50 : 0;
-
-    if (!tutorialActive) {
-        reputation += totalPoints;
-        money += earnedMoney;
-        updateMoneyDisplay();
-        saveGame();
+    const points = {};
+    for (const category of DECISION_CATEGORIES) {
+        points[category] =
+            decisions[category] === validity[category] ? CORRECT_POINTS : wrong;
     }
 
-    return {
-        baggagePoints: points[0],
-        passportPoints: points[1],
-        ticketPoints: points[2],
-        totalPoints,
-        earnedMoney
-    };
+    const total = Object.values(points).reduce((sum, value) => sum + value, 0)
+        + (finalDecisionCorrect ? 0 : wrong);
+
+    const perfect = finalDecisionCorrect
+        && Object.values(points).every(value => value === CORRECT_POINTS);
+
+    return { points, total, money: perfect ? PERFECT_REWARD : 0 };
 }
 
-function finishInspection(shouldApprove) {
-    if (passengerDecided) {
+function showResult(result) {
+    for (const category of DECISION_CATEGORIES) {
+        $(`${category}Points`).textContent = signed(result.points[category]);
+    }
+
+    $("totalPoints").textContent = signed(result.total);
+    $("earnedMoney").textContent = `${result.money} €`;
+    setVisible(el.resultPopup, true);
+}
+
+function finishInspection(approve) {
+    if (game.decided) {
         el.decisionMessage.textContent = "Päätös on jo tehty!";
         return;
     }
 
-    if (checklist.some(([check]) => !check.checked)) {
-        el.decisionMessage.textContent =
-            "Suorita kaikki tarkastukset ensin!";
+    if (Object.values(inspections).some(({ check }) => !check.checked)) {
+        el.decisionMessage.textContent = "Suorita kaikki tarkastukset ensin!";
         return;
     }
 
-    if (!allCategoriesDecided()) {
+    if (Object.values(decisions).includes(null)) {
         el.decisionMessage.textContent =
             "Tee kaikki kolme kategoriapäätöstä ensin!";
         return;
     }
 
-    const valid =
-        checkBaggage() && checkPassport() && checkTicket();
+    const validity = getValidity(currentPassenger());
+    const shouldApprove = Object.values(validity).every(Boolean);
+    const finalDecisionCorrect = approve === shouldApprove;
+    const result = scoreInspection(validity, finalDecisionCorrect);
 
-    const finalDecisionCorrect = shouldApprove === valid;
+    game.decided = true;
 
-    passengerDecided = true;
+    if (!game.tutorialActive) {
+        game.reputation += result.total;
+        game.money += result.money;
+        if (approve) game.approved++; else game.rejected++;
 
-    const results = calculateRewards(finalDecisionCorrect);
+        updateMoneyDisplay();
+        saveGame();
+    }
 
-    $("baggagePoints").textContent =
-        `${results.baggagePoints > 0 ? "+" : ""}${results.baggagePoints}`;
+    showResult(result);
 
-    $("passportPoints").textContent =
-        `${results.passportPoints > 0 ? "+" : ""}${results.passportPoints}`;
-
-    $("ticketPoints").textContent =
-        `${results.ticketPoints > 0 ? "+" : ""}${results.ticketPoints}`;
-
-    $("totalPoints").textContent =
-        `${results.totalPoints > 0 ? "+" : ""}${results.totalPoints}`;
-
-    $("earnedMoney").textContent = `${results.earnedMoney} €`;
-
-    $("resultPopup").classList.remove("hidden");
-
-    if (!finalDecisionCorrect) {
-        el.decisionMessage.textContent = shouldApprove
-            ? "Matkustaja pitää hylätä! Päätöksestä -3 pistettä."
-            : "Matkustaja voidaan hyväksyä! Päätöksestä -3 pistettä.";
-    } else if (shouldApprove) {
-        el.decisionMessage.textContent = "Matkustaja hyväksytty!";
-        if (!tutorialActive) approvedPassengers++;
+    if (finalDecisionCorrect) {
+        el.decisionMessage.textContent =
+            approve ? "Matkustaja hyväksytty!" : "Matkustaja hylätty!";
     } else {
-        el.decisionMessage.textContent = "Matkustaja hylätty!";
-        if (!tutorialActive) rejectedPassengers++;
+        const verdict = approve
+            ? "Matkustaja pitää hylätä!"
+            : "Matkustaja voidaan hyväksyä!";
+        const penalty = game.tutorialActive
+            ? ""
+            : ` Päätöksestä ${WRONG_POINTS} pistettä.`;
+        el.decisionMessage.textContent = verdict + penalty;
     }
 }
 
-function mapPassengers(data) {
-    return data.map(row => ({
+function completeTutorial() {
+    game.tutorialDone = true;
+
+    showPopup(
+        "OPASTUS SUORITETTU!",
+        "Hienoa! Olet suorittanut perehdytyksen. Seuraavaksi pääset tarkastamaan oikeita matkustajia ja tekemään päätöksiä passien, matkatavaroiden ja lentolippujen perusteella.",
+        "ALOITA PELI"
+    );
+}
+
+/* ---------- Server ---------- */
+
+async function api(path, { method = "GET", body, error = "Pyyntö epäonnistui." } = {}) {
+    let response;
+
+    try {
+        response = await fetch(API_URL + path, {
+            method,
+            credentials: "include",
+            headers: body ? { "Content-Type": "application/json" } : undefined,
+            body: body ? JSON.stringify(body) : undefined
+        });
+    } catch {
+        throw new Error("Yhteys palvelimeen epäonnistui.");
+    }
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.virhe || error);
+
+    return data;
+}
+
+function mapPassengers(rows) {
+    return rows.map(row => ({
         id: row.id,
         day: row.paiva,
         name: `${row.etunimi} ${row.sukunimi}`,
-        issuingCountry: row.kansalaisuus,
         nationality: row.kansalaisuus,
+        issuingCountry: row.kansalaisuus,
         passportNumber: row.passin_numero,
         dateOfBirth: row.syntymaaika,
         passportExpiry: row.passi_vanhenee,
@@ -431,45 +447,63 @@ function mapPassengers(data) {
     }));
 }
 
-async function fetchPassengers(gameId) {
-    const response = await fetch(
-        `http://localhost:5000/api/pelit/${gameId}/matkustajat`,
-        { credentials: "include" }
-    );
+// Same seed gives the same order, so a saved game reloads its passengers
+// in the order the player saw them.
+function seededShuffle(items, seed) {
+    let state = seed >>> 0;
 
-    const data = await response.json();
+    const random = () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return state / 4294967296;
+    };
 
-    if (!response.ok) {
-        throw new Error(data.virhe || "Matkustajien hakeminen epäonnistui.");
+    for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
     }
 
-    passengers = mapPassengers(data);
+    return items;
+}
 
-    dayPassengers = passengers.filter(
-        item => Number(item.day) === Number(currentDay)
-    );
+async function loadDayPassengers() {
+    const rows = await api(`/pelit/${game.id}/matkustajat`, {
+        error: "Matkustajien hakeminen epäonnistui."
+    });
 
-    let seed = (
-        Number(gameId) * 12345 +
-        Number(currentDay) * 67890
-    ) >>> 0;
+    const today = mapPassengers(rows)
+        .filter(passenger => Number(passenger.day) === Number(game.day));
 
-    function seededRandom() {
-        seed = (seed * 1664525 + 1013904223) >>> 0;
-        return seed / 4294967296;
-    }
-
-    for (let i = dayPassengers.length - 1; i > 0; i--) {
-        const j = Math.floor(seededRandom() * (i + 1));
-        [dayPassengers[i], dayPassengers[j]] =
-            [dayPassengers[j], dayPassengers[i]];
-    }
-    if (!dayPassengers.length) {
+    if (!today.length) {
         throw new Error("Tälle päivälle ei löytynyt matkustajia.");
+    }
+
+    const seed = Number(game.id) * 12345 + Number(game.day) * 67890;
+    game.passengers = seededShuffle(today, seed);
+}
+
+async function saveGame() {
+    if (!game.id) return;
+
+    // Save the passenger who comes next, otherwise "continue" would hand the
+    // player the one they were just scored on again.
+    const next = game.passengers[game.index + 1] ?? currentPassenger();
+
+    try {
+        await api(`/pelit/${game.id}`, {
+            method: "PUT",
+            body: {
+                raha: game.money,
+                maine: game.reputation,
+                paiva: game.day,
+                nykyinen_matkustaja_id: next?.id ?? null
+            }
+        });
+    } catch (error) {
+        console.error("Tallennus epäonnistui:", error);
     }
 }
 
-async function accountRequest(url) {
+async function submitAccountForm(path) {
     const kayttajatunnus = el.accountUsername.value.trim();
     const salasana = el.accountPassword.value;
 
@@ -479,338 +513,218 @@ async function accountRequest(url) {
     }
 
     try {
-        const response = await fetch(url, {
+        const data = await api(path, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            body: JSON.stringify({ kayttajatunnus, salasana })
+            body: { kayttajatunnus, salasana }
         });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            el.accountMessage.textContent = data.virhe;
-            return false;
-        }
-
         el.accountMessage.textContent = data.viesti;
         return true;
-
     } catch (error) {
-        el.accountMessage.textContent =
-            "Yhteys palvelimeen epäonnistui.";
+        el.accountMessage.textContent = error.message;
         return false;
     }
 }
 
-async function saveGame() {
-    if (!currentGameId) return;
-
-    try {
-        const response = await fetch(
-            `http://localhost:5000/api/pelit/${currentGameId}`,
-            {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: JSON.stringify({
-                    raha: money,
-                    maine: reputation,
-                    paiva: currentDay,
-                    nykyinen_matkustaja_id: passenger?.id ?? null
-                })
-            }
-        );
-
-        if (!response.ok) {
-            const data = await response.json();
-            console.error("Tallennus epäonnistui:", data);
-        }
-
-    } catch (error) {
-        console.error("Yhteysvirhe tallennuksessa:", error);
-    }
+function resetSession(values) {
+    Object.assign(game, {
+        day: 1,
+        money: 0,
+        reputation: 0,
+        approved: 0,
+        rejected: 0,
+        tutorialActive: false,
+        tutorialDone: false,
+        decided: false
+    }, values);
 }
 
-$("showPassport").addEventListener("click", function() {
-    Object.entries(passportFields).forEach(([id, field]) => {
+
+$("showPassport").addEventListener("click", () => {
+    const passenger = currentPassenger();
+
+    for (const [id, field] of Object.entries(passportFields)) {
         const value = passenger[field];
+        $(id).textContent = DATE_FIELDS.has(field)
+            ? formatDate(value)
+            : value || NO_VALUE;
+    }
 
-        $(id).textContent =
-            field === "dateOfBirth" || field === "passportExpiry"
-                ? formatDate(value)
-                : value || "—";
-    });
-
-    el.passportPopup.classList.remove("hidden");
+    setVisible(el.passportPopup, true);
 });
 
 $("closePassport").addEventListener("click", () => {
-    el.passportPopup.classList.add("hidden");
+    setVisible(el.passportPopup, false);
 });
 
-$("showTicket").addEventListener("click", function() {
+
+$("showTicket").addEventListener("click", () => {
+    const passenger = currentPassenger();
+
     $("ticketPassengerName").textContent = passenger.ticketName;
-    $("ticketNumber").textContent = passenger.ticketNumber;
-    $("ticketDate").textContent = formatDate(passenger.ticketDate);
     $("ticketFlightNumber").textContent = passenger.flightNumber;
+    $("ticketDestination").textContent = formatDestination(passenger);
 
-    const destinationName = passenger.airportName || passenger.destination;
-    const destinationDetails = [
-        destinationName,
-        passenger.airportCity,
-        passenger.destinationCountry,
-        `(${passenger.destination})`
-    ].filter(Boolean);
-
-    $("ticketDestination").textContent = destinationDetails.join(", ");
-
-    el.ticketPopup.classList.remove("hidden");
+    setVisible(el.ticketPopup, true);
 });
 
 $("closeTicket").addEventListener("click", () => {
-    el.ticketPopup.classList.add("hidden");
+    setVisible(el.ticketPopup, false);
 });
 
 $("showForbiddenItems").addEventListener("click", () => {
-    el.forbiddenItemsPopup.hidden = false;
+    setVisible(el.forbiddenItemsPopup, true);
 });
 
 $("closeForbiddenItems").addEventListener("click", () => {
-    el.forbiddenItemsPopup.hidden = true;
+    setVisible(el.forbiddenItemsPopup, false);
 });
 
 document.querySelectorAll(".help-button").forEach(button => {
-    button.addEventListener("click", function() {
-        const help = explanations[this.dataset.help];
-        if (help) showPopup(help[0], help[1]);
+    button.addEventListener("click", () => {
+        const help = explanations[button.dataset.help];
+        if (help) showPopup(help.title, help.text);
     });
 });
 
-Object.entries(explanations).slice(0, 4).forEach(([category, help]) => {
-    checks[category]?.addEventListener("change", function() {
-        if (tutorialActive && this.checked) {
-            showPopup(help[0], help[1], "OK");
+for (const [category, { check, message, done }] of Object.entries(inspections)) {
+    check.addEventListener("change", () => {
+        message.textContent = check.checked ? done : WAITING_TEXT;
+
+        if (game.tutorialActive && check.checked) {
+            const { title, text } = explanations[category];
+            showPopup(title, text, "OK");
         }
     });
-});
+}
 
-checklist.forEach(([check, message, successText]) => {
-    check.addEventListener("change", function() {
-        message.textContent = this.checked
-            ? successText
-            : "Odottaa tarkastusta...";
-    });
-});
+for (const [category, { accept, reject }] of Object.entries(decisionButtons)) {
+    const choose = value => {
+        if (game.decided) return;
 
-Object.entries(decisionButtons).forEach(([category, ids]) => {
-    const [acceptId, rejectId] = ids;
+        decisions[category] = value;
+        accept.classList.toggle("selected", value);
+        reject.classList.toggle("selected", !value);
+    };
 
-    $(acceptId).addEventListener("click", function() {
-        decisions[category] = true;
-        this.classList.add("selected");
-        $(rejectId).classList.remove("selected");
-    });
-
-    $(rejectId).addEventListener("click", function() {
-        decisions[category] = false;
-        this.classList.add("selected");
-        $(acceptId).classList.remove("selected");
-    });
-});
+    accept.addEventListener("click", () => choose(true));
+    reject.addEventListener("click", () => choose(false));
+}
 
 $("approvePassenger").addEventListener("click", () => finishInspection(true));
 $("rejectPassenger").addEventListener("click", () => finishInspection(false));
 
-$("closeResultPopup").addEventListener("click", function() {
-    $("resultPopup").classList.add("hidden");
+$("closeResultPopup").addEventListener("click", () => {
+    setVisible(el.resultPopup, false);
 
-    if (tutorialActive && passengerDecided) {
-        completeTutorial();
-    }
+    if (game.tutorialActive && game.decided) completeTutorial();
 });
-el.tutorialContinue.addEventListener("click", function() {
-    el.tutorialPopup.hidden = true;
 
-    if (!tutorialCompleted) return;
+el.tutorialContinue.addEventListener("click", () => {
+    setVisible(el.tutorialPopup, false);
 
-    tutorialCompleted = false;
-    tutorialActive = false;
-    isTutorialDay = false;
+    if (!game.tutorialDone) return;
 
+    game.tutorialDone = false;
+    game.tutorialActive = false;
+
+   
     if (loadPassenger(1)) {
         setHelpButtons(false);
     } else {
-        setScreen(el.endDayScreen);
+        showEndOfDay();
     }
 });
-$("startTutorial").addEventListener("click", function() {
-    tutorialActive = true;
+
+$("startTutorial").addEventListener("click", () => {
+    game.tutorialActive = true;
 
     loadPassenger(0);
     setHelpButtons(true);
     setScreen(el.gameScreen);
 });
 
-$("nextPassenger").addEventListener("click", function() {
-    if (!passengerDecided) {
+$("nextPassenger").addEventListener("click", () => {
+    if (!game.decided) {
         el.decisionMessage.textContent = "Tee päätös ennen jatkamista!";
         return;
     }
 
-    if (tutorialActive) {
-        tutorialActive = false;
-        isTutorialDay = false;
-        loadPassenger(0);
-        return;
+    if (game.tutorialActive) return;
+
+    if (game.index < game.passengers.length - 1) {
+        loadPassenger(game.index + 1);
+    } else {
+        showEndOfDay();
     }
-
-    if (currentPassenger < dayPassengers.length - 1) {
-        loadPassenger(currentPassenger + 1);
-        return;
-    }
-
-    setScreen(el.endDayScreen);
-
-    $("approvedResult").textContent = approvedPassengers;
-    $("rejectedResult").textContent = rejectedPassengers;
-    $("totalResult").textContent =
-        approvedPassengers + rejectedPassengers;
-    $("moneyResult").textContent = money;
-    $("reputationResult").textContent = reputation;
 });
 
-$("newGame").addEventListener("click", async function() {
+$("newGame").addEventListener("click", async () => {
     try {
-        const response = await fetch("http://localhost:5000/api/pelit", {
+        const data = await api("/pelit", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            body: JSON.stringify({
-                nimi: el.accountUsername.value.trim()
-            })
+            body: { nimi: el.accountUsername.value.trim() },
+            error: "Pelin luominen epäonnistui."
         });
 
-        const data = await response.json();
-
-        if (!response.ok) {
-            alert(data.virhe || "Pelin luominen epäonnistui.");
-            return;
-        }
-
-        currentGameId = data.peli_id;
-        currentDay = 1;
-
-        await fetchPassengers(currentGameId);
-
-        currentPassenger = 0;
-        passenger = dayPassengers[0];
-
-        tutorialActive = false;
-        tutorialCompleted = false;
-        isTutorialDay = true;
-
-        approvedPassengers = 0;
-        rejectedPassengers = 0;
-        reputation = 0;
-        money = 0;
+        resetSession({ id: data.peli_id });
+        await loadDayPassengers();
 
         updateMoneyDisplay();
-        resetInspection();
-        displayAllItems();
-        setHelpButtons(true);
         setScreen(el.tutorialScreen);
-
     } catch (error) {
-        alert(error.message || "Yhteys palvelimeen epäonnistui.");
+        alert(error.message);
         console.error(error);
     }
 });
 
-$("continueGame").addEventListener("click", async function() {
+$("continueGame").addEventListener("click", async () => {
     try {
-        const response = await fetch("http://localhost:5000/api/pelit", {
-            credentials: "include"
+        const saves = await api("/pelit", {
+            error: "Tallennusten hakeminen epäonnistui."
         });
-
-        const saves = await response.json();
-
-        if (!response.ok) {
-            alert(saves.virhe || "Tallennusten hakeminen epäonnistui.");
-            return;
-        }
 
         if (!saves.length) {
             alert("Sinulla ei ole tallennettuja pelejä.");
             return;
         }
 
-        const save = saves[0];
-        currentGameId = save.id;
+        const saved = await api(`/pelit/${saves[0].id}`, {
+            error: "Pelin lataaminen epäonnistui."
+        });
 
-        const gameResponse = await fetch(
-            `http://localhost:5000/api/pelit/${currentGameId}`,
-            { credentials: "include" }
+        resetSession({
+            id: saves[0].id,
+            money: saved.raha ?? 0,
+            reputation: saved.maine || 0,
+            day: saved.paiva || 1
+        });
+
+        await loadDayPassengers();
+
+        const savedIndex = game.passengers.findIndex(
+            passenger => Number(passenger.id) === Number(saved.nykyinen_matkustaja_id)
         );
 
-        const game = await gameResponse.json();
-
-        if (!gameResponse.ok) {
-            alert(game.virhe || "Pelin lataaminen epäonnistui.");
-            return;
-        }
-
-        money = game.raha;
-        reputation = game.maine || 0;
-        currentDay = game.paiva || 1;
-
-        await fetchPassengers(currentGameId);
-
-        currentPassenger = dayPassengers.findIndex(
-            item => Number(item.id) === Number(game.nykyinen_matkustaja_id)
-        );
-
-        if (currentPassenger === -1) {
-            currentPassenger = 0;
-        }
-
-        passenger = dayPassengers[currentPassenger];
-
-        tutorialActive = false;
-        tutorialCompleted = false;
-        isTutorialDay = false;
-
+        loadPassenger(Math.max(savedIndex, 0));
         updateMoneyDisplay();
-        resetInspection();
-        displayAllItems();
         setHelpButtons(false);
         setScreen(el.gameScreen);
-
     } catch (error) {
-        alert(error.message || "Yhteys palvelimeen epäonnistui.");
+        alert(error.message);
         console.error(error);
     }
 });
 
-$("registerButton").addEventListener("click", async () => {
-    await accountRequest("http://localhost:5000/api/rekisteroidy");
+$("registerButton").addEventListener("click", () => {
+    submitAccountForm("/rekisteroidy");
 });
 
-$("loginButton").addEventListener("click", async function() {
-    if (await accountRequest("http://localhost:5000/api/kirjaudu")) {
-        el.accountScreen.hidden = true;
-        el.welcomeScreen.hidden = false;
+$("loginButton").addEventListener("click", async () => {
+    if (await submitAccountForm("/kirjaudu")) {
+        setScreen(el.welcomeScreen);
     }
 });
 
-$("instructions").addEventListener("click", () => {
-    setScreen(el.instructionsScreen);
-});
-
-$("backToMenuFromInstructions").addEventListener("click", () => {
-    setScreen(el.welcomeScreen);
-});
-
-$("returnToMenu").addEventListener("click", () => {
-    setScreen(el.welcomeScreen);
-});
+$("instructions").addEventListener("click", () => setScreen(el.instructionsScreen));
+$("backToMenuFromInstructions").addEventListener("click", () => setScreen(el.welcomeScreen));
+$("returnToMenu").addEventListener("click", () => setScreen(el.welcomeScreen));
