@@ -1,20 +1,16 @@
 'use strict';
 
-// Pelin kiinteät listat: kielletyt tavarat ja maanosat
-
-// Kielletyt tavarat (pitää hylätä)
+// Näitä nimiä käytetään vain ohjetekstin näyttämiseen.
+// Tarkastuksen oikeellisuuden ratkaisee aina Python-backend.
 const KIELLETYT_TAVARAT = [
-  { nimi: 'Veitsi', emoji: '🔪' },
-  { nimi: 'Ilotulite', emoji: '🧨' },
-  { nimi: 'Bensiinikanisteri', emoji: '⛽' },
-  { nimi: 'Kirves', emoji: '🪓' },
-  { nimi: 'Ase', emoji: '🔫' },
-  { nimi: 'Kaasupullo', emoji: '🧯' },
-  { nimi: 'Vaarallinen kemikaali', emoji: '🧪' },
-  { nimi: 'Pippurisumute', emoji: '💨' }
+  'Kultakala',
+  'Käärme',
+  'Kirves',
+  'Tuntematon nestepullo',
+  'Ase',
+  'Tähtisädetikut'
 ];
 
-// Maanosien koodit
 const MAANOSAT = {
   EU: 'Eurooppa',
   AS: 'Aasia',
@@ -23,6 +19,3 @@ const MAANOSAT = {
   AF: 'Afrikka',
   OC: 'Oseania'
 };
-
-// Maanosien koodit listana
-const MAANOSA_KOODIT = ['EU', 'AS', 'NA', 'SA', 'AF', 'OC'];
