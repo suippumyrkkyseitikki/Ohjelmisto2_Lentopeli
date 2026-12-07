@@ -1,9 +1,9 @@
 /*M!999999\- enable the sandbox mode */ 
--- MariaDB dump 10.20-13.0.2-MariaDB, for osx10.20 (arm64)
+-- MariaDB dump 10.20-12.3.3-MariaDB, for Win64 (AMD64)
 --
 -- Host: localhost    Database: flight_game
 -- ------------------------------------------------------
--- Server version	13.0.2-MariaDB
+-- Server version	12.3.3-MariaDB
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -47,6 +47,435 @@ CREATE TABLE `airport` (
   CONSTRAINT `airport_ibfk_1` FOREIGN KEY (`iso_country`) REFERENCES `country` (`iso_country`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `country`
+--
+
+DROP TABLE IF EXISTS `country`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `country` (
+  `iso_country` varchar(40) NOT NULL,
+  `name` varchar(40) DEFAULT NULL,
+  `continent` varchar(40) DEFAULT NULL,
+  `wikipedia_link` varchar(40) DEFAULT NULL,
+  `keywords` varchar(40) DEFAULT NULL,
+  PRIMARY KEY (`iso_country`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `kayttaja`
+--
+
+DROP TABLE IF EXISTS `kayttaja`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `kayttaja` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `kayttajatunnus` varchar(50) NOT NULL,
+  `salasana_hash` varchar(255) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `kayttajatunnus` (`kayttajatunnus`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `maanosa_maine`
+--
+
+DROP TABLE IF EXISTS `maanosa_maine`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `maanosa_maine` (
+  `player_id` int(11) NOT NULL,
+  `maanosa` varchar(2) NOT NULL,
+  `maine` int(11) DEFAULT 0,
+  PRIMARY KEY (`player_id`,`maanosa`),
+  CONSTRAINT `1` FOREIGN KEY (`player_id`) REFERENCES `pelaaja` (`id`),
+  CONSTRAINT `chk_maine` CHECK (`maine` between 0 and 100)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `matkalaukku`
+--
+
+DROP TABLE IF EXISTS `matkalaukku`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `matkalaukku` (
+  `matkustaja_id` int(11) NOT NULL,
+  `tavara_id` int(11) NOT NULL,
+  PRIMARY KEY (`matkustaja_id`,`tavara_id`),
+  KEY `tavara_id` (`tavara_id`),
+  CONSTRAINT `1` FOREIGN KEY (`matkustaja_id`) REFERENCES `matkustaja` (`id`),
+  CONSTRAINT `2` FOREIGN KEY (`tavara_id`) REFERENCES `tavara` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `matkustaja`
+--
+
+DROP TABLE IF EXISTS `matkustaja`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `matkustaja` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `passin_numero` varchar(20) DEFAULT NULL,
+  `player_id` int(11) DEFAULT NULL,
+  `paiva` int(11) DEFAULT NULL,
+  `etunimi` varchar(40) DEFAULT NULL,
+  `sukunimi` varchar(40) DEFAULT NULL,
+  `kansalaisuus` varchar(40) DEFAULT NULL,
+  `syntymaaika` date DEFAULT NULL,
+  `passi_vanhenee` date DEFAULT NULL,
+  `lippu_etunimi` varchar(40) DEFAULT NULL,
+  `lippu_sukunimi` varchar(40) DEFAULT NULL,
+  `lippu_kentta` varchar(40) DEFAULT NULL,
+  `lippu_paiva` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `player_id` (`player_id`),
+  KEY `kansalaisuus` (`kansalaisuus`),
+  KEY `lippu_kentta` (`lippu_kentta`),
+  CONSTRAINT `1` FOREIGN KEY (`player_id`) REFERENCES `pelaaja` (`id`),
+  CONSTRAINT `2` FOREIGN KEY (`kansalaisuus`) REFERENCES `country` (`iso_country`),
+  CONSTRAINT `3` FOREIGN KEY (`lippu_kentta`) REFERENCES `airport` (`ident`)
+) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `pelaaja`
+--
+
+DROP TABLE IF EXISTS `pelaaja`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `pelaaja` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `nimi` varchar(50) NOT NULL,
+  `raha` int(11) DEFAULT 0,
+  `lentokentan_ident` varchar(40) DEFAULT NULL,
+  `paiva` int(11) DEFAULT 1,
+  `matkustaja_maara` int(11) NOT NULL DEFAULT 0,
+  `nykyinen_matkustaja_id` int(11) DEFAULT NULL,
+  `matkalaukku_tarkastettu` tinyint(1) NOT NULL DEFAULT 0,
+  `passi_tarkastettu` tinyint(1) NOT NULL DEFAULT 0,
+  `lentolippu_tarkastettu` tinyint(1) NOT NULL DEFAULT 0,
+  `kayttaja_id` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `lentokentan_ident` (`lentokentan_ident`),
+  KEY `fk_pelaaja_kayttaja` (`kayttaja_id`),
+  CONSTRAINT `1` FOREIGN KEY (`lentokentan_ident`) REFERENCES `airport` (`ident`),
+  CONSTRAINT `fk_pelaaja_kayttaja` FOREIGN KEY (`kayttaja_id`) REFERENCES `kayttaja` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `tavara`
+--
+
+DROP TABLE IF EXISTS `tavara`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `tavara` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `nimi` varchar(40) NOT NULL,
+  `kielletty` tinyint(1) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
+
+-- Dump completed on 2026-12-06 23:23:27
+/*M!999999\- enable the sandbox mode */ 
+-- MariaDB dump 10.20-12.3.3-MariaDB, for Win64 (AMD64)
+--
+-- Host: localhost    Database: flight_game
+-- ------------------------------------------------------
+-- Server version	12.3.3-MariaDB
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
+
+--
+-- Dumping data for table `country`
+--
+
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
+LOCK TABLES `country` WRITE;
+/*!40000 ALTER TABLE `country` DISABLE KEYS */;
+INSERT INTO `country` VALUES
+('AD','Andorra','EU','https://en.wikipedia.org/wiki/Andorra','\r'),
+('AE','United Arab Emirates','AS','https://en.wikipedia.org/wiki/United_Ara','UAE'),
+('AF','Afghanistan','AS','https://en.wikipedia.org/wiki/Afghanista','\r'),
+('AG','Antigua and Barbuda','NA','https://en.wikipedia.org/wiki/Antigua_an','\r'),
+('AI','Anguilla','NA','https://en.wikipedia.org/wiki/Anguilla','\r'),
+('AL','Albania','EU','https://en.wikipedia.org/wiki/Albania','\r'),
+('AM','Armenia','AS','https://en.wikipedia.org/wiki/Armenia','\r'),
+('AO','Angola','AF','https://en.wikipedia.org/wiki/Angola','\r'),
+('AQ','Antarctica','AN','https://en.wikipedia.org/wiki/Antarctica','\r'),
+('AR','Argentina','SA','https://en.wikipedia.org/wiki/Argentina','Aeropuertos de Argentina\r'),
+('AS','American Samoa','OC','https://en.wikipedia.org/wiki/American_S','\r'),
+('AT','Austria','EU','https://en.wikipedia.org/wiki/Austria','Flughäfen in Österreich\r'),
+('AU','Australia','OC','https://en.wikipedia.org/wiki/Australia','\r'),
+('AW','Aruba','NA','https://en.wikipedia.org/wiki/Aruba','\r'),
+('AZ','Azerbaijan','AS','https://en.wikipedia.org/wiki/Azerbaijan','\r'),
+('BA','Bosnia and Herzegovina','EU','https://en.wikipedia.org/wiki/Bosnia_and','\r'),
+('BB','Barbados','NA','https://en.wikipedia.org/wiki/Barbados','\r'),
+('BD','Bangladesh','AS','https://en.wikipedia.org/wiki/Bangladesh','\r'),
+('BE','Belgium','EU','https://en.wikipedia.org/wiki/Belgium','Aéroports de Belgique'),
+('BF','Burkina Faso','AF','https://en.wikipedia.org/wiki/Burkina_Fa','\r'),
+('BG','Bulgaria','EU','https://en.wikipedia.org/wiki/Bulgaria','\r'),
+('BH','Bahrain','AS','https://en.wikipedia.org/wiki/Bahrain','?????? ???????\r'),
+('BI','Burundi','AF','https://en.wikipedia.org/wiki/Burundi','\r'),
+('BJ','Benin','AF','https://en.wikipedia.org/wiki/Benin','\r'),
+('BL','Saint Barthélemy','NA','https://en.wikipedia.org/wiki/Saint_Bart','\r'),
+('BM','Bermuda','NA','https://en.wikipedia.org/wiki/Bermuda','\r'),
+('BN','Brunei','AS','https://en.wikipedia.org/wiki/Brunei','\r'),
+('BO','Bolivia','SA','https://en.wikipedia.org/wiki/Bolivia','Aeropuertos de Bolivia\r'),
+('BQ','Caribbean Netherlands','NA','https://en.wikipedia.org/wiki/Caribbean_','\r'),
+('BR','Brazil','SA','https://en.wikipedia.org/wiki/Brazil','Brasil'),
+('BS','Bahamas','NA','https://en.wikipedia.org/wiki/Bahamas','\r'),
+('BT','Bhutan','AS','https://en.wikipedia.org/wiki/Bhutan','\r'),
+('BW','Botswana','AF','https://en.wikipedia.org/wiki/Botswana','\r'),
+('BY','Belarus','EU','https://en.wikipedia.org/wiki/Belarus','Belarussian'),
+('BZ','Belize','NA','https://en.wikipedia.org/wiki/Belize','\r'),
+('CA','Canada','NA','https://en.wikipedia.org/wiki/Canada','\r'),
+('CC','Cocos (Keeling) Islands','AS','https://en.wikipedia.org/wiki/Cocos_(Kee','\r'),
+('CD','Congo (Kinshasa)','AF','https://en.wikipedia.org/wiki/Congo_(Kin','\r'),
+('CF','Central African Republic','AF','https://en.wikipedia.org/wiki/Central_Af','\r'),
+('CG','Congo (Brazzaville)','AF','https://en.wikipedia.org/wiki/Congo_(Bra','\r'),
+('CH','Switzerland','EU','https://en.wikipedia.org/wiki/Switzerlan','Aéroports de la Suisse'),
+('CI','Côte d\'Ivoire','AF','https://en.wikipedia.org/wiki/Côte_d\'Ivo','Ivory Coast\r'),
+('CK','Cook Islands','OC','https://en.wikipedia.org/wiki/Cook_Islan','\r'),
+('CL','Chile','SA','https://en.wikipedia.org/wiki/Chile','Aeropuertos de Chile\r'),
+('CM','Cameroon','AF','https://en.wikipedia.org/wiki/Cameroon','\r'),
+('CN','China','AS','https://en.wikipedia.org/wiki/China','?????\r'),
+('CO','Colombia','SA','https://en.wikipedia.org/wiki/Colombia','Aeropuertos de Colombia\r'),
+('CR','Costa Rica','NA','https://en.wikipedia.org/wiki/Costa_Rica','Aeropuertos de Costa Rica\r'),
+('CU','Cuba','NA','https://en.wikipedia.org/wiki/Cuba','Aeropuertos de Cuba\r'),
+('CV','Cape Verde','AF','https://en.wikipedia.org/wiki/Cape_Verde','\r'),
+('CW','Curaçao','NA','https://en.wikipedia.org/wiki/Cura%C3%A7','\r'),
+('CX','Christmas Island','AS','https://en.wikipedia.org/wiki/Christmas_','\r'),
+('CY','Cyprus','AS','https://en.wikipedia.org/wiki/Cyprus','\r'),
+('CZ','Czech Republic','EU','https://en.wikipedia.org/wiki/Czech_Repu','Letišt? ?eské republiky'),
+('DE','Germany','EU','https://en.wikipedia.org/wiki/Germany','Flughäfen in Deutschland\r'),
+('DJ','Djibouti','AF','https://en.wikipedia.org/wiki/Djibouti','\r'),
+('DK','Denmark','EU','https://en.wikipedia.org/wiki/Denmark','Lufthavnene i Danmark\r'),
+('DM','Dominica','NA','https://en.wikipedia.org/wiki/Dominica','\r'),
+('DO','Dominican Republic','NA','https://en.wikipedia.org/wiki/Dominican_','\r'),
+('DZ','Algeria','AF','https://en.wikipedia.org/wiki/Algeria','?????? ???????\r'),
+('EC','Ecuador','SA','https://en.wikipedia.org/wiki/Ecuador','Aeropuertos de Ecuador\r'),
+('EE','Estonia','EU','https://en.wikipedia.org/wiki/Estonia','\r'),
+('EG','Egypt','AF','https://en.wikipedia.org/wiki/Egypt','?????? ???\r'),
+('EH','Western Sahara','AF','https://en.wikipedia.org/wiki/Western_Sa','Sahrawian'),
+('ER','Eritrea','AF','https://en.wikipedia.org/wiki/Eritrea','\r'),
+('ES','Spain','EU','https://en.wikipedia.org/wiki/Spain','Aeropuertos de España\r'),
+('ET','Ethiopia','AF','https://en.wikipedia.org/wiki/Ethiopia','\r'),
+('FI','Finland','EU','https://en.wikipedia.org/wiki/Finland','Lentokentät'),
+('FJ','Fiji','OC','https://en.wikipedia.org/wiki/Fiji','\r'),
+('FK','Falkland Islands','SA','https://en.wikipedia.org/wiki/Falkland_I','\r'),
+('FM','Micronesia','OC','https://en.wikipedia.org/wiki/Federated_','\r'),
+('FO','Faroe Islands','EU','https://en.wikipedia.org/wiki/Faroe_Isla','\r'),
+('FR','France','EU','https://en.wikipedia.org/wiki/France','Aéroports de France\r'),
+('GA','Gabon','AF','https://en.wikipedia.org/wiki/Gabon','\r'),
+('GB','United Kingdom','EU','https://en.wikipedia.org/wiki/United_Kin','Great Britain\r'),
+('GD','Grenada','NA','https://en.wikipedia.org/wiki/Grenada','\r'),
+('GE','Georgia','AS','https://en.wikipedia.org/wiki/Georgia_(c','\r'),
+('GF','French Guiana','SA','https://en.wikipedia.org/wiki/French_Gui','French Guyana\r'),
+('GG','Guernsey','EU','https://en.wikipedia.org/wiki/Guernsey','\r'),
+('GH','Ghana','AF','https://en.wikipedia.org/wiki/Ghana','\r'),
+('GI','Gibraltar','EU','https://en.wikipedia.org/wiki/Gibraltar','\r'),
+('GL','Greenland','NA','https://en.wikipedia.org/wiki/Greenland','\r'),
+('GM','Gambia','AF','https://en.wikipedia.org/wiki/Gambia','\r'),
+('GN','Guinea','AF','https://en.wikipedia.org/wiki/Guinea','Aéroports de la Guinée\r'),
+('GP','Guadeloupe','NA','https://en.wikipedia.org/wiki/Guadeloupe','\r'),
+('GQ','Equatorial Guinea','AF','https://en.wikipedia.org/wiki/Equatorial','\r'),
+('GR','Greece','EU','https://en.wikipedia.org/wiki/Greece','?????????? ???? ??????\r'),
+('GS','South Georgia and the South Sandwich Isl','AN','https://en.wikipedia.org/wiki/South_Geor','\r'),
+('GT','Guatemala','NA','https://en.wikipedia.org/wiki/Guatemala','Aeropuertos de Guatemala\r'),
+('GU','Guam','OC','https://en.wikipedia.org/wiki/Guam','\r'),
+('GW','Guinea-Bissau','AF','https://en.wikipedia.org/wiki/Guinea-Bis','\r'),
+('GY','Guyana','SA','https://en.wikipedia.org/wiki/Guyana','\r'),
+('HK','Hong Kong','AS','https://en.wikipedia.org/wiki/Hong_Kong','\r'),
+('HM','Heard and McDonald Islands','OC','https://en.wikipedia.org/wiki/Heard_Isla','\r'),
+('HN','Honduras','NA','https://en.wikipedia.org/wiki/Honduras','Aeropuertos de Honduras\r'),
+('HR','Croatia','EU','https://en.wikipedia.org/wiki/Croatia','\r'),
+('HT','Haiti','NA','https://en.wikipedia.org/wiki/Haiti','Aéroports de Haïti\r'),
+('HU','Hungary','EU','https://en.wikipedia.org/wiki/Hungary','Repül?terek Magyarország\r'),
+('ID','Indonesia','AS','https://en.wikipedia.org/wiki/Indonesia','Bandara di Indonesia\r'),
+('IE','Ireland','EU','https://en.wikipedia.org/wiki/Ireland','Eire\r'),
+('IL','Israel','AS','https://en.wikipedia.org/wiki/Israel','???? ?????? ?? ?????\r'),
+('IM','Isle of Man','EU','https://en.wikipedia.org/wiki/Isle_of_Ma','\r'),
+('IN','India','AS','https://en.wikipedia.org/wiki/India','\r'),
+('IO','British Indian Ocean Territory','AS','https://en.wikipedia.org/wiki/British_In','\r'),
+('IQ','Iraq','AS','https://en.wikipedia.org/wiki/Iraq','?????? ??????\r'),
+('IR','Iran','AS','https://en.wikipedia.org/wiki/Iran','??????? ??? ?????\r'),
+('IS','Iceland','EU','https://en.wikipedia.org/wiki/Iceland','\r'),
+('IT','Italy','EU','https://en.wikipedia.org/wiki/Italy','Aeroporti d\'Italia\r'),
+('JE','Jersey','EU','https://en.wikipedia.org/wiki/Jersey','\r'),
+('JM','Jamaica','NA','https://en.wikipedia.org/wiki/Jamaica','\r'),
+('JO','Jordan','AS','https://en.wikipedia.org/wiki/Jordan','?????? ?? ??????\r'),
+('JP','Japan','AS','https://en.wikipedia.org/wiki/Japan','Nippon'),
+('KE','Kenya','AF','https://en.wikipedia.org/wiki/Kenya','\r'),
+('KG','Kyrgyzstan','AS','https://en.wikipedia.org/wiki/Kyrgyzstan','\r'),
+('KH','Cambodia','AS','https://en.wikipedia.org/wiki/Cambodia','\r'),
+('KI','Kiribati','OC','https://en.wikipedia.org/wiki/Kiribati','\r'),
+('KM','Comoros','AF','https://en.wikipedia.org/wiki/Comoros','??? ?????\r'),
+('KN','Saint Kitts and Nevis','NA','https://en.wikipedia.org/wiki/Saint_Kitt','\r'),
+('KP','North Korea','AS','https://en.wikipedia.org/wiki/North_Kore','\r'),
+('KR','South Korea','AS','https://en.wikipedia.org/wiki/South_Kore','??? ??\r'),
+('KW','Kuwait','AS','https://en.wikipedia.org/wiki/Kuwait','\r'),
+('KY','Cayman Islands','NA','https://en.wikipedia.org/wiki/Cayman_Isl','\r'),
+('KZ','Kazakhstan','AS','https://en.wikipedia.org/wiki/Kazakhstan','Kazakh\r'),
+('LA','Laos','AS','https://en.wikipedia.org/wiki/Laos','\r'),
+('LB','Lebanon','AS','https://en.wikipedia.org/wiki/Lebanon','???????? ?? ?????\r'),
+('LC','Saint Lucia','NA','https://en.wikipedia.org/wiki/Saint_Luci','\r'),
+('LI','Liechtenstein','EU','https://en.wikipedia.org/wiki/Liechtenst','\r'),
+('LK','Sri Lanka','AS','https://en.wikipedia.org/wiki/Sri_Lanka','\r'),
+('LR','Liberia','AF','https://en.wikipedia.org/wiki/Liberia','\r'),
+('LS','Lesotho','AF','https://en.wikipedia.org/wiki/Lesotho','\r'),
+('LT','Lithuania','EU','https://en.wikipedia.org/wiki/Lithuania','\r'),
+('LU','Luxembourg','EU','https://en.wikipedia.org/wiki/Luxembourg','\r'),
+('LV','Latvia','EU','https://en.wikipedia.org/wiki/Latvia','\r'),
+('LY','Libya','AF','https://en.wikipedia.org/wiki/Libya','?????? ?? ?????\r'),
+('MA','Morocco','AF','https://en.wikipedia.org/wiki/Morocco','?????? ??????\r'),
+('MC','Monaco','EU','https://en.wikipedia.org/wiki/Monaco','\r'),
+('MD','Moldova','EU','https://en.wikipedia.org/wiki/Moldova','\r'),
+('ME','Montenegro','EU','https://en.wikipedia.org/wiki/Montenegro','\r'),
+('MF','Saint Martin','NA','https://en.wikipedia.org/wiki/Saint_Mart','\r'),
+('MG','Madagascar','AF','https://en.wikipedia.org/wiki/Madagascar','\r'),
+('MH','Marshall Islands','OC','https://en.wikipedia.org/wiki/Marshall_I','\r'),
+('MK','North Macedonia','EU','https://en.wikipedia.org/wiki/Macedonia','\r'),
+('ML','Mali','AF','https://en.wikipedia.org/wiki/Mali','Aéroports du Mali\r'),
+('MM','Burma','AS','https://en.wikipedia.org/wiki/Burma','Myanmar\r'),
+('MN','Mongolia','AS','https://en.wikipedia.org/wiki/Mongolia','\r'),
+('MO','Macau','AS','https://en.wikipedia.org/wiki/Macau','Macao\r'),
+('MP','Northern Mariana Islands','OC','https://en.wikipedia.org/wiki/Northern_M','\r'),
+('MQ','Martinique','NA','https://en.wikipedia.org/wiki/Martinique','\r'),
+('MR','Mauritania','AF','https://en.wikipedia.org/wiki/Mauritania','?????? ?????????\r'),
+('MS','Montserrat','NA','https://en.wikipedia.org/wiki/Montserrat','\r'),
+('MT','Malta','EU','https://en.wikipedia.org/wiki/Malta','\r'),
+('MU','Mauritius','AF','https://en.wikipedia.org/wiki/Mauritius','\r'),
+('MV','Maldives','AS','https://en.wikipedia.org/wiki/Maldives','\r'),
+('MW','Malawi','AF','https://en.wikipedia.org/wiki/Malawi','\r'),
+('MX','Mexico','NA','https://en.wikipedia.org/wiki/Mexico','Aeropuertos de México\r'),
+('MY','Malaysia','AS','https://en.wikipedia.org/wiki/Malaysia','Lapangan Terbang Malaysia\r'),
+('MZ','Mozambique','AF','https://en.wikipedia.org/wiki/Mozambique','\r'),
+('NA','Namibia','AF','https://en.wikipedia.org/wiki/Namibia','\r'),
+('NC','New Caledonia','OC','https://en.wikipedia.org/wiki/New_Caledo','\r'),
+('NE','Niger','AF','https://en.wikipedia.org/wiki/Niger','\r'),
+('NF','Norfolk Island','OC','https://en.wikipedia.org/wiki/Norfolk_Is','\r'),
+('NG','Nigeria','AF','https://en.wikipedia.org/wiki/Nigeria','\r'),
+('NI','Nicaragua','NA','https://en.wikipedia.org/wiki/Nicaragua','Aeropuertos de Nicaragua\r'),
+('NL','Netherlands','EU','https://en.wikipedia.org/wiki/Netherland','Holland'),
+('NO','Norway','EU','https://en.wikipedia.org/wiki/Norway','Flyplasser i Norge\r'),
+('NP','Nepal','AS','https://en.wikipedia.org/wiki/Nepal','????? ???????????\r'),
+('NR','Nauru','OC','https://en.wikipedia.org/wiki/Nauru','\r'),
+('NU','Niue','OC','https://en.wikipedia.org/wiki/Niue','\r'),
+('NZ','New Zealand','OC','https://en.wikipedia.org/wiki/New_Zealan','\r'),
+('OM','Oman','AS','https://en.wikipedia.org/wiki/Oman','?????? ????\r'),
+('PA','Panama','NA','https://en.wikipedia.org/wiki/Panama','Aeropuertos de Panamá\r'),
+('PE','Perú','SA','https://en.wikipedia.org/wiki/Perú','Aeropuertos de Perú\r'),
+('PF','French Polynesia','OC','https://en.wikipedia.org/wiki/French_Pol','\r'),
+('PG','Papua New Guinea','OC','https://en.wikipedia.org/wiki/Papua_New_','\r'),
+('PH','Philippines','AS','https://en.wikipedia.org/wiki/Philippine','Mga alternatibong byahe mula sa Pilipina'),
+('PK','Pakistan','AS','https://en.wikipedia.org/wiki/Pakistan','??????? ?? ????? ????\r'),
+('PL','Poland','EU','https://en.wikipedia.org/wiki/Poland','Lotniska Polski\r'),
+('PM','Saint Pierre and Miquelon','NA','https://en.wikipedia.org/wiki/Saint_Pier','\r'),
+('PN','Pitcairn','OC','https://en.wikipedia.org/wiki/Pitcairn','\r'),
+('PR','Puerto Rico','NA','https://en.wikipedia.org/wiki/Puerto_Ric','\r'),
+('PS','Palestinian Territory','AS','https://en.wikipedia.org/wiki/Palestinia','\r'),
+('PT','Portugal','EU','https://en.wikipedia.org/wiki/Portugal','Aeroportos do Brasil\r'),
+('PW','Palau','OC','https://en.wikipedia.org/wiki/Palau','\r'),
+('PY','Paraguay','SA','https://en.wikipedia.org/wiki/Paraguay','Aeropuertos de Paraguay\r'),
+('QA','Qatar','AS','https://en.wikipedia.org/wiki/Qatar','?????? ???\r'),
+('RE','Réunion','AF','https://en.wikipedia.org/wiki/Réunion','Île Bourbon'),
+('RO','Romania','EU','https://en.wikipedia.org/wiki/Romania','Aeroporturi din România\r'),
+('RS','Serbia','EU','https://en.wikipedia.org/wiki/Serbia','Serb\r'),
+('RU','Russia','EU','https://en.wikipedia.org/wiki/Russia','Soviet'),
+('RW','Rwanda','AF','https://en.wikipedia.org/wiki/Rwanda','\r'),
+('SA','Saudi Arabia','AS','https://en.wikipedia.org/wiki/Saudi_Arab','?????? ??????? ??????? ????????'),
+('SB','Solomon Islands','OC','https://en.wikipedia.org/wiki/Solomon_Is','\r'),
+('SC','Seychelles','AF','https://en.wikipedia.org/wiki/Seychelles','\r'),
+('SD','Sudan','AF','https://en.wikipedia.org/wiki/Sudan','?????? ???????\r'),
+('SE','Sweden','EU','https://en.wikipedia.org/wiki/Sweden','Flygplatserna'),
+('SG','Singapore','AS','https://en.wikipedia.org/wiki/Singapore','\r'),
+('SH','Saint Helena','AF','https://en.wikipedia.org/wiki/Saint_Hele','\r'),
+('SI','Slovenia','EU','https://en.wikipedia.org/wiki/Slovenia','\r'),
+('SK','Slovakia','EU','https://en.wikipedia.org/wiki/Slovakia','letisko Slovenska\r'),
+('SL','Sierra Leone','AF','https://en.wikipedia.org/wiki/Sierra_Leo','\r'),
+('SM','San Marino','EU','https://en.wikipedia.org/wiki/San_Marino','\r'),
+('SN','Senegal','AF','https://en.wikipedia.org/wiki/Senegal','Aéroports du Sénégal\r'),
+('SO','Somalia','AF','https://en.wikipedia.org/wiki/Somalia','\r'),
+('SR','Suriname','SA','https://en.wikipedia.org/wiki/Suriname','\r'),
+('SS','South Sudan','AF','https://en.wikipedia.org/wiki/South_Suda','\r'),
+('ST','São Tomé and Principe','AF','https://en.wikipedia.org/wiki/São_Tomé_a','\r'),
+('SV','El Salvador','NA','https://en.wikipedia.org/wiki/El_Salvado','Salvadorian'),
+('SX','Sint Maarten','NA','https://en.wikipedia.org/wiki/Sint_Maart','\r'),
+('SY','Syria','AS','https://en.wikipedia.org/wiki/Syria','?????? ?????\r'),
+('SZ','Eswatini','AF','https://en.wikipedia.org/wiki/Eswatini','Swaziland\r'),
+('TC','Turks and Caicos Islands','NA','https://en.wikipedia.org/wiki/Turks_and_','\r'),
+('TD','Chad','AF','https://en.wikipedia.org/wiki/Chad','\r'),
+('TF','French Southern Territories','AN','https://en.wikipedia.org/wiki/French_Sou','\r'),
+('TG','Togo','AF','https://en.wikipedia.org/wiki/Togo','\r'),
+('TH','Thailand','AS','https://en.wikipedia.org/wiki/Thailand','Siam'),
+('TJ','Tajikistan','AS','https://en.wikipedia.org/wiki/Tajikistan','Tajik\r'),
+('TK','Tokelau','OC','https://en.wikipedia.org/wiki/Tokelau','\r'),
+('TL','Timor-Leste','AS','https://en.wikipedia.org/wiki/Timor-Lest','East Timor\r'),
+('TM','Turkmenistan','AS','https://en.wikipedia.org/wiki/Turkmenist','\r'),
+('TN','Tunisia','AF','https://en.wikipedia.org/wiki/Tunisia','?????? ????\r'),
+('TO','Tonga','OC','https://en.wikipedia.org/wiki/Tonga','\r'),
+('TR','Turkey','AS','https://en.wikipedia.org/wiki/Turkey','Türkiye havaalanlar?\r'),
+('TT','Trinidad and Tobago','NA','https://en.wikipedia.org/wiki/Trinidad_a','\r'),
+('TV','Tuvalu','OC','https://en.wikipedia.org/wiki/Tuvalu','\r'),
+('TW','Taiwan','AS','https://en.wikipedia.org/wiki/Taiwan','\r'),
+('TZ','Tanzania','AF','https://en.wikipedia.org/wiki/Tanzania','\r'),
+('UA','Ukraine','EU','https://en.wikipedia.org/wiki/Ukraine','????????? ???????\r'),
+('UG','Uganda','AF','https://en.wikipedia.org/wiki/Uganda','\r'),
+('UM','United States Minor Outlying Islands','OC','https://en.wikipedia.org/wiki/United_Sta','\r'),
+('US','United States','NA','https://en.wikipedia.org/wiki/United_Sta','America\r'),
+('UY','Uruguay','SA','https://en.wikipedia.org/wiki/Uruguay','Aeropuertos de Uruguay\r'),
+('UZ','Uzbekistan','AS','https://en.wikipedia.org/wiki/Uzbekistan','Uzbek\r'),
+('VA','Vatican City','EU','https://en.wikipedia.org/wiki/Vatican_Ci','The Holy See\r'),
+('VC','Saint Vincent and the Grenadines','NA','https://en.wikipedia.org/wiki/Saint_Vinc','\r'),
+('VE','Venezuela','SA','https://en.wikipedia.org/wiki/Venezuela','Aeropuertos de Venezuela\r'),
+('VG','British Virgin Islands','NA','https://en.wikipedia.org/wiki/British_Vi','\r'),
+('VI','U.S. Virgin Islands','NA','https://en.wikipedia.org/wiki/U.S._Virgi','\r'),
+('VN','Vietnam','AS','https://en.wikipedia.org/wiki/Vietnam','Các sân bay c?a Vi?t Nam\r'),
+('VU','Vanuatu','OC','https://en.wikipedia.org/wiki/Vanuatu','\r'),
+('WF','Wallis and Futuna','OC','https://en.wikipedia.org/wiki/Wallis_and','\r'),
+('WS','Samoa','OC','https://en.wikipedia.org/wiki/Samoa','\r'),
+('XK','Kosovo','EU','https://en.wikipedia.org/wiki/Kosovo','Kosova\r'),
+('YE','Yemen','AS','https://en.wikipedia.org/wiki/Yemen','?????? ?????\r'),
+('YT','Mayotte','AF','https://en.wikipedia.org/wiki/Mayotte','\r'),
+('ZA','South Africa','AF','https://en.wikipedia.org/wiki/South_Afri','\r'),
+('ZM','Zambia','AF','https://en.wikipedia.org/wiki/Zambia','\r'),
+('ZW','Zimbabwe','AF','https://en.wikipedia.org/wiki/Zimbabwe','\r'),
+('ZZ','Unknown or unassigned country','AF','https://en.wikipedia.org/wiki/Unknown_or','\r');
+/*!40000 ALTER TABLE `country` ENABLE KEYS */;
+UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
 -- Dumping data for table `airport`
@@ -71014,375 +71443,6 @@ COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
--- Table structure for table `country`
---
-
-DROP TABLE IF EXISTS `country`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `country` (
-  `iso_country` varchar(40) NOT NULL,
-  `name` varchar(40) DEFAULT NULL,
-  `continent` varchar(40) DEFAULT NULL,
-  `wikipedia_link` varchar(40) DEFAULT NULL,
-  `keywords` varchar(40) DEFAULT NULL,
-  PRIMARY KEY (`iso_country`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `country`
---
-
-SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-LOCK TABLES `country` WRITE;
-/*!40000 ALTER TABLE `country` DISABLE KEYS */;
-INSERT INTO `country` VALUES
-('AD','Andorra','EU','https://en.wikipedia.org/wiki/Andorra','\r'),
-('AE','United Arab Emirates','AS','https://en.wikipedia.org/wiki/United_Ara','UAE'),
-('AF','Afghanistan','AS','https://en.wikipedia.org/wiki/Afghanista','\r'),
-('AG','Antigua and Barbuda','NA','https://en.wikipedia.org/wiki/Antigua_an','\r'),
-('AI','Anguilla','NA','https://en.wikipedia.org/wiki/Anguilla','\r'),
-('AL','Albania','EU','https://en.wikipedia.org/wiki/Albania','\r'),
-('AM','Armenia','AS','https://en.wikipedia.org/wiki/Armenia','\r'),
-('AO','Angola','AF','https://en.wikipedia.org/wiki/Angola','\r'),
-('AQ','Antarctica','AN','https://en.wikipedia.org/wiki/Antarctica','\r'),
-('AR','Argentina','SA','https://en.wikipedia.org/wiki/Argentina','Aeropuertos de Argentina\r'),
-('AS','American Samoa','OC','https://en.wikipedia.org/wiki/American_S','\r'),
-('AT','Austria','EU','https://en.wikipedia.org/wiki/Austria','Flughäfen in Österreich\r'),
-('AU','Australia','OC','https://en.wikipedia.org/wiki/Australia','\r'),
-('AW','Aruba','NA','https://en.wikipedia.org/wiki/Aruba','\r'),
-('AZ','Azerbaijan','AS','https://en.wikipedia.org/wiki/Azerbaijan','\r'),
-('BA','Bosnia and Herzegovina','EU','https://en.wikipedia.org/wiki/Bosnia_and','\r'),
-('BB','Barbados','NA','https://en.wikipedia.org/wiki/Barbados','\r'),
-('BD','Bangladesh','AS','https://en.wikipedia.org/wiki/Bangladesh','\r'),
-('BE','Belgium','EU','https://en.wikipedia.org/wiki/Belgium','Aéroports de Belgique'),
-('BF','Burkina Faso','AF','https://en.wikipedia.org/wiki/Burkina_Fa','\r'),
-('BG','Bulgaria','EU','https://en.wikipedia.org/wiki/Bulgaria','\r'),
-('BH','Bahrain','AS','https://en.wikipedia.org/wiki/Bahrain','?????? ???????\r'),
-('BI','Burundi','AF','https://en.wikipedia.org/wiki/Burundi','\r'),
-('BJ','Benin','AF','https://en.wikipedia.org/wiki/Benin','\r'),
-('BL','Saint Barthélemy','NA','https://en.wikipedia.org/wiki/Saint_Bart','\r'),
-('BM','Bermuda','NA','https://en.wikipedia.org/wiki/Bermuda','\r'),
-('BN','Brunei','AS','https://en.wikipedia.org/wiki/Brunei','\r'),
-('BO','Bolivia','SA','https://en.wikipedia.org/wiki/Bolivia','Aeropuertos de Bolivia\r'),
-('BQ','Caribbean Netherlands','NA','https://en.wikipedia.org/wiki/Caribbean_','\r'),
-('BR','Brazil','SA','https://en.wikipedia.org/wiki/Brazil','Brasil'),
-('BS','Bahamas','NA','https://en.wikipedia.org/wiki/Bahamas','\r'),
-('BT','Bhutan','AS','https://en.wikipedia.org/wiki/Bhutan','\r'),
-('BW','Botswana','AF','https://en.wikipedia.org/wiki/Botswana','\r'),
-('BY','Belarus','EU','https://en.wikipedia.org/wiki/Belarus','Belarussian'),
-('BZ','Belize','NA','https://en.wikipedia.org/wiki/Belize','\r'),
-('CA','Canada','NA','https://en.wikipedia.org/wiki/Canada','\r'),
-('CC','Cocos (Keeling) Islands','AS','https://en.wikipedia.org/wiki/Cocos_(Kee','\r'),
-('CD','Congo (Kinshasa)','AF','https://en.wikipedia.org/wiki/Congo_(Kin','\r'),
-('CF','Central African Republic','AF','https://en.wikipedia.org/wiki/Central_Af','\r'),
-('CG','Congo (Brazzaville)','AF','https://en.wikipedia.org/wiki/Congo_(Bra','\r'),
-('CH','Switzerland','EU','https://en.wikipedia.org/wiki/Switzerlan','Aéroports de la Suisse'),
-('CI','Côte d\'Ivoire','AF','https://en.wikipedia.org/wiki/Côte_d\'Ivo','Ivory Coast\r'),
-('CK','Cook Islands','OC','https://en.wikipedia.org/wiki/Cook_Islan','\r'),
-('CL','Chile','SA','https://en.wikipedia.org/wiki/Chile','Aeropuertos de Chile\r'),
-('CM','Cameroon','AF','https://en.wikipedia.org/wiki/Cameroon','\r'),
-('CN','China','AS','https://en.wikipedia.org/wiki/China','?????\r'),
-('CO','Colombia','SA','https://en.wikipedia.org/wiki/Colombia','Aeropuertos de Colombia\r'),
-('CR','Costa Rica','NA','https://en.wikipedia.org/wiki/Costa_Rica','Aeropuertos de Costa Rica\r'),
-('CU','Cuba','NA','https://en.wikipedia.org/wiki/Cuba','Aeropuertos de Cuba\r'),
-('CV','Cape Verde','AF','https://en.wikipedia.org/wiki/Cape_Verde','\r'),
-('CW','Curaçao','NA','https://en.wikipedia.org/wiki/Cura%C3%A7','\r'),
-('CX','Christmas Island','AS','https://en.wikipedia.org/wiki/Christmas_','\r'),
-('CY','Cyprus','AS','https://en.wikipedia.org/wiki/Cyprus','\r'),
-('CZ','Czech Republic','EU','https://en.wikipedia.org/wiki/Czech_Repu','Letišt? ?eské republiky'),
-('DE','Germany','EU','https://en.wikipedia.org/wiki/Germany','Flughäfen in Deutschland\r'),
-('DJ','Djibouti','AF','https://en.wikipedia.org/wiki/Djibouti','\r'),
-('DK','Denmark','EU','https://en.wikipedia.org/wiki/Denmark','Lufthavnene i Danmark\r'),
-('DM','Dominica','NA','https://en.wikipedia.org/wiki/Dominica','\r'),
-('DO','Dominican Republic','NA','https://en.wikipedia.org/wiki/Dominican_','\r'),
-('DZ','Algeria','AF','https://en.wikipedia.org/wiki/Algeria','?????? ???????\r'),
-('EC','Ecuador','SA','https://en.wikipedia.org/wiki/Ecuador','Aeropuertos de Ecuador\r'),
-('EE','Estonia','EU','https://en.wikipedia.org/wiki/Estonia','\r'),
-('EG','Egypt','AF','https://en.wikipedia.org/wiki/Egypt','?????? ???\r'),
-('EH','Western Sahara','AF','https://en.wikipedia.org/wiki/Western_Sa','Sahrawian'),
-('ER','Eritrea','AF','https://en.wikipedia.org/wiki/Eritrea','\r'),
-('ES','Spain','EU','https://en.wikipedia.org/wiki/Spain','Aeropuertos de España\r'),
-('ET','Ethiopia','AF','https://en.wikipedia.org/wiki/Ethiopia','\r'),
-('FI','Finland','EU','https://en.wikipedia.org/wiki/Finland','Lentokentät'),
-('FJ','Fiji','OC','https://en.wikipedia.org/wiki/Fiji','\r'),
-('FK','Falkland Islands','SA','https://en.wikipedia.org/wiki/Falkland_I','\r'),
-('FM','Micronesia','OC','https://en.wikipedia.org/wiki/Federated_','\r'),
-('FO','Faroe Islands','EU','https://en.wikipedia.org/wiki/Faroe_Isla','\r'),
-('FR','France','EU','https://en.wikipedia.org/wiki/France','Aéroports de France\r'),
-('GA','Gabon','AF','https://en.wikipedia.org/wiki/Gabon','\r'),
-('GB','United Kingdom','EU','https://en.wikipedia.org/wiki/United_Kin','Great Britain\r'),
-('GD','Grenada','NA','https://en.wikipedia.org/wiki/Grenada','\r'),
-('GE','Georgia','AS','https://en.wikipedia.org/wiki/Georgia_(c','\r'),
-('GF','French Guiana','SA','https://en.wikipedia.org/wiki/French_Gui','French Guyana\r'),
-('GG','Guernsey','EU','https://en.wikipedia.org/wiki/Guernsey','\r'),
-('GH','Ghana','AF','https://en.wikipedia.org/wiki/Ghana','\r'),
-('GI','Gibraltar','EU','https://en.wikipedia.org/wiki/Gibraltar','\r'),
-('GL','Greenland','NA','https://en.wikipedia.org/wiki/Greenland','\r'),
-('GM','Gambia','AF','https://en.wikipedia.org/wiki/Gambia','\r'),
-('GN','Guinea','AF','https://en.wikipedia.org/wiki/Guinea','Aéroports de la Guinée\r'),
-('GP','Guadeloupe','NA','https://en.wikipedia.org/wiki/Guadeloupe','\r'),
-('GQ','Equatorial Guinea','AF','https://en.wikipedia.org/wiki/Equatorial','\r'),
-('GR','Greece','EU','https://en.wikipedia.org/wiki/Greece','?????????? ???? ??????\r'),
-('GS','South Georgia and the South Sandwich Isl','AN','https://en.wikipedia.org/wiki/South_Geor','\r'),
-('GT','Guatemala','NA','https://en.wikipedia.org/wiki/Guatemala','Aeropuertos de Guatemala\r'),
-('GU','Guam','OC','https://en.wikipedia.org/wiki/Guam','\r'),
-('GW','Guinea-Bissau','AF','https://en.wikipedia.org/wiki/Guinea-Bis','\r'),
-('GY','Guyana','SA','https://en.wikipedia.org/wiki/Guyana','\r'),
-('HK','Hong Kong','AS','https://en.wikipedia.org/wiki/Hong_Kong','\r'),
-('HM','Heard and McDonald Islands','OC','https://en.wikipedia.org/wiki/Heard_Isla','\r'),
-('HN','Honduras','NA','https://en.wikipedia.org/wiki/Honduras','Aeropuertos de Honduras\r'),
-('HR','Croatia','EU','https://en.wikipedia.org/wiki/Croatia','\r'),
-('HT','Haiti','NA','https://en.wikipedia.org/wiki/Haiti','Aéroports de Haïti\r'),
-('HU','Hungary','EU','https://en.wikipedia.org/wiki/Hungary','Repül?terek Magyarország\r'),
-('ID','Indonesia','AS','https://en.wikipedia.org/wiki/Indonesia','Bandara di Indonesia\r'),
-('IE','Ireland','EU','https://en.wikipedia.org/wiki/Ireland','Eire\r'),
-('IL','Israel','AS','https://en.wikipedia.org/wiki/Israel','???? ?????? ?? ?????\r'),
-('IM','Isle of Man','EU','https://en.wikipedia.org/wiki/Isle_of_Ma','\r'),
-('IN','India','AS','https://en.wikipedia.org/wiki/India','\r'),
-('IO','British Indian Ocean Territory','AS','https://en.wikipedia.org/wiki/British_In','\r'),
-('IQ','Iraq','AS','https://en.wikipedia.org/wiki/Iraq','?????? ??????\r'),
-('IR','Iran','AS','https://en.wikipedia.org/wiki/Iran','??????? ??? ?????\r'),
-('IS','Iceland','EU','https://en.wikipedia.org/wiki/Iceland','\r'),
-('IT','Italy','EU','https://en.wikipedia.org/wiki/Italy','Aeroporti d\'Italia\r'),
-('JE','Jersey','EU','https://en.wikipedia.org/wiki/Jersey','\r'),
-('JM','Jamaica','NA','https://en.wikipedia.org/wiki/Jamaica','\r'),
-('JO','Jordan','AS','https://en.wikipedia.org/wiki/Jordan','?????? ?? ??????\r'),
-('JP','Japan','AS','https://en.wikipedia.org/wiki/Japan','Nippon'),
-('KE','Kenya','AF','https://en.wikipedia.org/wiki/Kenya','\r'),
-('KG','Kyrgyzstan','AS','https://en.wikipedia.org/wiki/Kyrgyzstan','\r'),
-('KH','Cambodia','AS','https://en.wikipedia.org/wiki/Cambodia','\r'),
-('KI','Kiribati','OC','https://en.wikipedia.org/wiki/Kiribati','\r'),
-('KM','Comoros','AF','https://en.wikipedia.org/wiki/Comoros','??? ?????\r'),
-('KN','Saint Kitts and Nevis','NA','https://en.wikipedia.org/wiki/Saint_Kitt','\r'),
-('KP','North Korea','AS','https://en.wikipedia.org/wiki/North_Kore','\r'),
-('KR','South Korea','AS','https://en.wikipedia.org/wiki/South_Kore','??? ??\r'),
-('KW','Kuwait','AS','https://en.wikipedia.org/wiki/Kuwait','\r'),
-('KY','Cayman Islands','NA','https://en.wikipedia.org/wiki/Cayman_Isl','\r'),
-('KZ','Kazakhstan','AS','https://en.wikipedia.org/wiki/Kazakhstan','Kazakh\r'),
-('LA','Laos','AS','https://en.wikipedia.org/wiki/Laos','\r'),
-('LB','Lebanon','AS','https://en.wikipedia.org/wiki/Lebanon','???????? ?? ?????\r'),
-('LC','Saint Lucia','NA','https://en.wikipedia.org/wiki/Saint_Luci','\r'),
-('LI','Liechtenstein','EU','https://en.wikipedia.org/wiki/Liechtenst','\r'),
-('LK','Sri Lanka','AS','https://en.wikipedia.org/wiki/Sri_Lanka','\r'),
-('LR','Liberia','AF','https://en.wikipedia.org/wiki/Liberia','\r'),
-('LS','Lesotho','AF','https://en.wikipedia.org/wiki/Lesotho','\r'),
-('LT','Lithuania','EU','https://en.wikipedia.org/wiki/Lithuania','\r'),
-('LU','Luxembourg','EU','https://en.wikipedia.org/wiki/Luxembourg','\r'),
-('LV','Latvia','EU','https://en.wikipedia.org/wiki/Latvia','\r'),
-('LY','Libya','AF','https://en.wikipedia.org/wiki/Libya','?????? ?? ?????\r'),
-('MA','Morocco','AF','https://en.wikipedia.org/wiki/Morocco','?????? ??????\r'),
-('MC','Monaco','EU','https://en.wikipedia.org/wiki/Monaco','\r'),
-('MD','Moldova','EU','https://en.wikipedia.org/wiki/Moldova','\r'),
-('ME','Montenegro','EU','https://en.wikipedia.org/wiki/Montenegro','\r'),
-('MF','Saint Martin','NA','https://en.wikipedia.org/wiki/Saint_Mart','\r'),
-('MG','Madagascar','AF','https://en.wikipedia.org/wiki/Madagascar','\r'),
-('MH','Marshall Islands','OC','https://en.wikipedia.org/wiki/Marshall_I','\r'),
-('MK','North Macedonia','EU','https://en.wikipedia.org/wiki/Macedonia','\r'),
-('ML','Mali','AF','https://en.wikipedia.org/wiki/Mali','Aéroports du Mali\r'),
-('MM','Burma','AS','https://en.wikipedia.org/wiki/Burma','Myanmar\r'),
-('MN','Mongolia','AS','https://en.wikipedia.org/wiki/Mongolia','\r'),
-('MO','Macau','AS','https://en.wikipedia.org/wiki/Macau','Macao\r'),
-('MP','Northern Mariana Islands','OC','https://en.wikipedia.org/wiki/Northern_M','\r'),
-('MQ','Martinique','NA','https://en.wikipedia.org/wiki/Martinique','\r'),
-('MR','Mauritania','AF','https://en.wikipedia.org/wiki/Mauritania','?????? ?????????\r'),
-('MS','Montserrat','NA','https://en.wikipedia.org/wiki/Montserrat','\r'),
-('MT','Malta','EU','https://en.wikipedia.org/wiki/Malta','\r'),
-('MU','Mauritius','AF','https://en.wikipedia.org/wiki/Mauritius','\r'),
-('MV','Maldives','AS','https://en.wikipedia.org/wiki/Maldives','\r'),
-('MW','Malawi','AF','https://en.wikipedia.org/wiki/Malawi','\r'),
-('MX','Mexico','NA','https://en.wikipedia.org/wiki/Mexico','Aeropuertos de México\r'),
-('MY','Malaysia','AS','https://en.wikipedia.org/wiki/Malaysia','Lapangan Terbang Malaysia\r'),
-('MZ','Mozambique','AF','https://en.wikipedia.org/wiki/Mozambique','\r'),
-('NA','Namibia','AF','https://en.wikipedia.org/wiki/Namibia','\r'),
-('NC','New Caledonia','OC','https://en.wikipedia.org/wiki/New_Caledo','\r'),
-('NE','Niger','AF','https://en.wikipedia.org/wiki/Niger','\r'),
-('NF','Norfolk Island','OC','https://en.wikipedia.org/wiki/Norfolk_Is','\r'),
-('NG','Nigeria','AF','https://en.wikipedia.org/wiki/Nigeria','\r'),
-('NI','Nicaragua','NA','https://en.wikipedia.org/wiki/Nicaragua','Aeropuertos de Nicaragua\r'),
-('NL','Netherlands','EU','https://en.wikipedia.org/wiki/Netherland','Holland'),
-('NO','Norway','EU','https://en.wikipedia.org/wiki/Norway','Flyplasser i Norge\r'),
-('NP','Nepal','AS','https://en.wikipedia.org/wiki/Nepal','????? ???????????\r'),
-('NR','Nauru','OC','https://en.wikipedia.org/wiki/Nauru','\r'),
-('NU','Niue','OC','https://en.wikipedia.org/wiki/Niue','\r'),
-('NZ','New Zealand','OC','https://en.wikipedia.org/wiki/New_Zealan','\r'),
-('OM','Oman','AS','https://en.wikipedia.org/wiki/Oman','?????? ????\r'),
-('PA','Panama','NA','https://en.wikipedia.org/wiki/Panama','Aeropuertos de Panamá\r'),
-('PE','Perú','SA','https://en.wikipedia.org/wiki/Perú','Aeropuertos de Perú\r'),
-('PF','French Polynesia','OC','https://en.wikipedia.org/wiki/French_Pol','\r'),
-('PG','Papua New Guinea','OC','https://en.wikipedia.org/wiki/Papua_New_','\r'),
-('PH','Philippines','AS','https://en.wikipedia.org/wiki/Philippine','Mga alternatibong byahe mula sa Pilipina'),
-('PK','Pakistan','AS','https://en.wikipedia.org/wiki/Pakistan','??????? ?? ????? ????\r'),
-('PL','Poland','EU','https://en.wikipedia.org/wiki/Poland','Lotniska Polski\r'),
-('PM','Saint Pierre and Miquelon','NA','https://en.wikipedia.org/wiki/Saint_Pier','\r'),
-('PN','Pitcairn','OC','https://en.wikipedia.org/wiki/Pitcairn','\r'),
-('PR','Puerto Rico','NA','https://en.wikipedia.org/wiki/Puerto_Ric','\r'),
-('PS','Palestinian Territory','AS','https://en.wikipedia.org/wiki/Palestinia','\r'),
-('PT','Portugal','EU','https://en.wikipedia.org/wiki/Portugal','Aeroportos do Brasil\r'),
-('PW','Palau','OC','https://en.wikipedia.org/wiki/Palau','\r'),
-('PY','Paraguay','SA','https://en.wikipedia.org/wiki/Paraguay','Aeropuertos de Paraguay\r'),
-('QA','Qatar','AS','https://en.wikipedia.org/wiki/Qatar','?????? ???\r'),
-('RE','Réunion','AF','https://en.wikipedia.org/wiki/Réunion','Île Bourbon'),
-('RO','Romania','EU','https://en.wikipedia.org/wiki/Romania','Aeroporturi din România\r'),
-('RS','Serbia','EU','https://en.wikipedia.org/wiki/Serbia','Serb\r'),
-('RU','Russia','EU','https://en.wikipedia.org/wiki/Russia','Soviet'),
-('RW','Rwanda','AF','https://en.wikipedia.org/wiki/Rwanda','\r'),
-('SA','Saudi Arabia','AS','https://en.wikipedia.org/wiki/Saudi_Arab','?????? ??????? ??????? ????????'),
-('SB','Solomon Islands','OC','https://en.wikipedia.org/wiki/Solomon_Is','\r'),
-('SC','Seychelles','AF','https://en.wikipedia.org/wiki/Seychelles','\r'),
-('SD','Sudan','AF','https://en.wikipedia.org/wiki/Sudan','?????? ???????\r'),
-('SE','Sweden','EU','https://en.wikipedia.org/wiki/Sweden','Flygplatserna'),
-('SG','Singapore','AS','https://en.wikipedia.org/wiki/Singapore','\r'),
-('SH','Saint Helena','AF','https://en.wikipedia.org/wiki/Saint_Hele','\r'),
-('SI','Slovenia','EU','https://en.wikipedia.org/wiki/Slovenia','\r'),
-('SK','Slovakia','EU','https://en.wikipedia.org/wiki/Slovakia','letisko Slovenska\r'),
-('SL','Sierra Leone','AF','https://en.wikipedia.org/wiki/Sierra_Leo','\r'),
-('SM','San Marino','EU','https://en.wikipedia.org/wiki/San_Marino','\r'),
-('SN','Senegal','AF','https://en.wikipedia.org/wiki/Senegal','Aéroports du Sénégal\r'),
-('SO','Somalia','AF','https://en.wikipedia.org/wiki/Somalia','\r'),
-('SR','Suriname','SA','https://en.wikipedia.org/wiki/Suriname','\r'),
-('SS','South Sudan','AF','https://en.wikipedia.org/wiki/South_Suda','\r'),
-('ST','São Tomé and Principe','AF','https://en.wikipedia.org/wiki/São_Tomé_a','\r'),
-('SV','El Salvador','NA','https://en.wikipedia.org/wiki/El_Salvado','Salvadorian'),
-('SX','Sint Maarten','NA','https://en.wikipedia.org/wiki/Sint_Maart','\r'),
-('SY','Syria','AS','https://en.wikipedia.org/wiki/Syria','?????? ?????\r'),
-('SZ','Eswatini','AF','https://en.wikipedia.org/wiki/Eswatini','Swaziland\r'),
-('TC','Turks and Caicos Islands','NA','https://en.wikipedia.org/wiki/Turks_and_','\r'),
-('TD','Chad','AF','https://en.wikipedia.org/wiki/Chad','\r'),
-('TF','French Southern Territories','AN','https://en.wikipedia.org/wiki/French_Sou','\r'),
-('TG','Togo','AF','https://en.wikipedia.org/wiki/Togo','\r'),
-('TH','Thailand','AS','https://en.wikipedia.org/wiki/Thailand','Siam'),
-('TJ','Tajikistan','AS','https://en.wikipedia.org/wiki/Tajikistan','Tajik\r'),
-('TK','Tokelau','OC','https://en.wikipedia.org/wiki/Tokelau','\r'),
-('TL','Timor-Leste','AS','https://en.wikipedia.org/wiki/Timor-Lest','East Timor\r'),
-('TM','Turkmenistan','AS','https://en.wikipedia.org/wiki/Turkmenist','\r'),
-('TN','Tunisia','AF','https://en.wikipedia.org/wiki/Tunisia','?????? ????\r'),
-('TO','Tonga','OC','https://en.wikipedia.org/wiki/Tonga','\r'),
-('TR','Turkey','AS','https://en.wikipedia.org/wiki/Turkey','Türkiye havaalanlar?\r'),
-('TT','Trinidad and Tobago','NA','https://en.wikipedia.org/wiki/Trinidad_a','\r'),
-('TV','Tuvalu','OC','https://en.wikipedia.org/wiki/Tuvalu','\r'),
-('TW','Taiwan','AS','https://en.wikipedia.org/wiki/Taiwan','\r'),
-('TZ','Tanzania','AF','https://en.wikipedia.org/wiki/Tanzania','\r'),
-('UA','Ukraine','EU','https://en.wikipedia.org/wiki/Ukraine','????????? ???????\r'),
-('UG','Uganda','AF','https://en.wikipedia.org/wiki/Uganda','\r'),
-('UM','United States Minor Outlying Islands','OC','https://en.wikipedia.org/wiki/United_Sta','\r'),
-('US','United States','NA','https://en.wikipedia.org/wiki/United_Sta','America\r'),
-('UY','Uruguay','SA','https://en.wikipedia.org/wiki/Uruguay','Aeropuertos de Uruguay\r'),
-('UZ','Uzbekistan','AS','https://en.wikipedia.org/wiki/Uzbekistan','Uzbek\r'),
-('VA','Vatican City','EU','https://en.wikipedia.org/wiki/Vatican_Ci','The Holy See\r'),
-('VC','Saint Vincent and the Grenadines','NA','https://en.wikipedia.org/wiki/Saint_Vinc','\r'),
-('VE','Venezuela','SA','https://en.wikipedia.org/wiki/Venezuela','Aeropuertos de Venezuela\r'),
-('VG','British Virgin Islands','NA','https://en.wikipedia.org/wiki/British_Vi','\r'),
-('VI','U.S. Virgin Islands','NA','https://en.wikipedia.org/wiki/U.S._Virgi','\r'),
-('VN','Vietnam','AS','https://en.wikipedia.org/wiki/Vietnam','Các sân bay c?a Vi?t Nam\r'),
-('VU','Vanuatu','OC','https://en.wikipedia.org/wiki/Vanuatu','\r'),
-('WF','Wallis and Futuna','OC','https://en.wikipedia.org/wiki/Wallis_and','\r'),
-('WS','Samoa','OC','https://en.wikipedia.org/wiki/Samoa','\r'),
-('XK','Kosovo','EU','https://en.wikipedia.org/wiki/Kosovo','Kosova\r'),
-('YE','Yemen','AS','https://en.wikipedia.org/wiki/Yemen','?????? ?????\r'),
-('YT','Mayotte','AF','https://en.wikipedia.org/wiki/Mayotte','\r'),
-('ZA','South Africa','AF','https://en.wikipedia.org/wiki/South_Afri','\r'),
-('ZM','Zambia','AF','https://en.wikipedia.org/wiki/Zambia','\r'),
-('ZW','Zimbabwe','AF','https://en.wikipedia.org/wiki/Zimbabwe','\r'),
-('ZZ','Unknown or unassigned country','AF','https://en.wikipedia.org/wiki/Unknown_or','\r');
-/*!40000 ALTER TABLE `country` ENABLE KEYS */;
-UNLOCK TABLES;
-COMMIT;
-SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
-
---
--- Table structure for table `maanosa_maine`
---
-
-DROP TABLE IF EXISTS `maanosa_maine`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `maanosa_maine` (
-  `player_id` int(11) NOT NULL,
-  `maanosa` varchar(2) NOT NULL,
-  `maine` int(11) DEFAULT 0,
-  PRIMARY KEY (`player_id`,`maanosa`),
-  CONSTRAINT `1` FOREIGN KEY (`player_id`) REFERENCES `pelaaja` (`id`),
-  CONSTRAINT `chk_maine` CHECK (`maine` between 0 and 100)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `maanosa_maine`
---
-
-SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-LOCK TABLES `maanosa_maine` WRITE;
-/*!40000 ALTER TABLE `maanosa_maine` DISABLE KEYS */;
-INSERT INTO `maanosa_maine` VALUES
-(1,'EU',8);
-/*!40000 ALTER TABLE `maanosa_maine` ENABLE KEYS */;
-UNLOCK TABLES;
-COMMIT;
-SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
-
---
--- Table structure for table `matkalaukku`
---
-
-DROP TABLE IF EXISTS `matkalaukku`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `matkalaukku` (
-  `matkustaja_id` int(11) NOT NULL,
-  `tavara_id` int(11) NOT NULL,
-  PRIMARY KEY (`matkustaja_id`,`tavara_id`),
-  KEY `tavara_id` (`tavara_id`),
-  CONSTRAINT `1` FOREIGN KEY (`matkustaja_id`) REFERENCES `matkustaja` (`id`),
-  CONSTRAINT `2` FOREIGN KEY (`tavara_id`) REFERENCES `tavara` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `matkalaukku`
---
-
-SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-LOCK TABLES `matkalaukku` WRITE;
-/*!40000 ALTER TABLE `matkalaukku` DISABLE KEYS */;
-/*!40000 ALTER TABLE `matkalaukku` ENABLE KEYS */;
-UNLOCK TABLES;
-COMMIT;
-SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
-
---
--- Table structure for table `matkustaja`
---
-
-DROP TABLE IF EXISTS `matkustaja`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `matkustaja` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `passin_numero` varchar(20) DEFAULT NULL,
-  `player_id` int(11) DEFAULT NULL,
-  `paiva` int(11) DEFAULT NULL,
-  `etunimi` varchar(40) DEFAULT NULL,
-  `sukunimi` varchar(40) DEFAULT NULL,
-  `kansalaisuus` varchar(40) DEFAULT NULL,
-  `syntymaaika` date DEFAULT NULL,
-  `passi_vanhenee` date DEFAULT NULL,
-  `lippu_etunimi` varchar(40) DEFAULT NULL,
-  `lippu_sukunimi` varchar(40) DEFAULT NULL,
-  `lippu_kentta` varchar(40) DEFAULT NULL,
-  `lippu_paiva` int(11) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `player_id` (`player_id`),
-  KEY `kansalaisuus` (`kansalaisuus`),
-  KEY `lippu_kentta` (`lippu_kentta`),
-  CONSTRAINT `1` FOREIGN KEY (`player_id`) REFERENCES `pelaaja` (`id`),
-  CONSTRAINT `2` FOREIGN KEY (`kansalaisuus`) REFERENCES `country` (`iso_country`),
-  CONSTRAINT `3` FOREIGN KEY (`lippu_kentta`) REFERENCES `airport` (`ident`)
-) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Dumping data for table `matkustaja`
 --
 
@@ -71426,54 +71486,6 @@ COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
--- Table structure for table `pelaaja`
---
-
-DROP TABLE IF EXISTS `pelaaja`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `pelaaja` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `nimi` varchar(50) NOT NULL,
-  `raha` int(11) DEFAULT 0,
-  `lentokentan_ident` varchar(40) DEFAULT NULL,
-  `paiva` int(11) DEFAULT 1,
-  PRIMARY KEY (`id`),
-  KEY `lentokentan_ident` (`lentokentan_ident`),
-  CONSTRAINT `1` FOREIGN KEY (`lentokentan_ident`) REFERENCES `airport` (`ident`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `pelaaja`
---
-
-SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-LOCK TABLES `pelaaja` WRITE;
-/*!40000 ALTER TABLE `pelaaja` DISABLE KEYS */;
-INSERT INTO `pelaaja` VALUES
-(1,'Testipelaaja',0,'EFHK',1);
-/*!40000 ALTER TABLE `pelaaja` ENABLE KEYS */;
-UNLOCK TABLES;
-COMMIT;
-SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
-
---
--- Table structure for table `tavara`
---
-
-DROP TABLE IF EXISTS `tavara`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `tavara` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `nimi` varchar(40) NOT NULL,
-  `kielletty` tinyint(1) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Dumping data for table `tavara`
 --
 
@@ -71515,10 +71527,9 @@ SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
-/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-11-30 10:37:06
+-- Dump completed on 2026-12-06 23:23:42
