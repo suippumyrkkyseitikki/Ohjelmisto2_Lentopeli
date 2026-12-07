@@ -1,351 +1,269 @@
 'use strict';
 
-
-
-// ---------- Pelin tila ----------
+// Pelitila luetaan palvelimelta. Selaimessa käsitellään vain näyttöä ja valintoja.
 let paiva = 1;
-let nro = 0;              // monesko matkustaja tänään (0-4)
+let nro = 0;
 let maine = 0;
-let raha = 0;
 let maanosa = 'EU';
 let kentta = 'EFHK';
-let valmiit = [];         // maanosat, joissa maine on ollut 100
+let peliId = null;
 let matkustaja = null;
-let valinnat = {};        // true = hyväksy, false = hylkää
-let paivanMaine = 0;
-let paivanRaha = 0;
+let valinnat = {};
 let tarkistetaan = false;
-const TANAAN = '2026-12-04';   // pelin päivämäärä (vuosi-kuukausi-päivä)
+let matkalla = false;
 
 const OSAT = ['laukku', 'passi', 'lippu'];
 const HAHMOT = ['img/hahmo1.png', 'img/hahmo2.png', 'img/hahmo3.png'];
-const OSIEN_NIMET = { laukku: 'Matkalaukku', passi: 'Passi', lippu: 'Lentolippu' };
-
-// Ensimmäinen päivä on tutoriaali: jokaisella matkustajalla on eri asia
-const TUTORIAALI = ['ok', 'laukku', 'passi', 'lippu', 'kansalaisuus'];
-const VIHJEET = [
-  'Kaikki on kunnossa. Hyväksy kaikki kolme.',
-  'Etsi laukusta kielletty tavara.',
-  'Tarkista, onko passi vanhentunut.',
-  'Vertaa lipun nimeä ja lentokenttää passiin ja työpaikkaan.',
-  'Tarkista, onko kansalaisuus kielletty.'
-];
-
-
+const OSIEN_NIMET = {
+  laukku: 'Matkalaukku',
+  passi: 'Passi',
+  lippu: 'Lentolippu'
+};
 
 function naytaNakyma(nimi) {
-  const nakymat = document.querySelectorAll('.nakyma');
-  for (let i = 0; i < nakymat.length; i++) {
-    nakymat[i].classList.toggle('piilossa', nakymat[i].id !== nimi);
-  }
-  document.getElementById('virhe-viesti').classList.toggle('piilossa', true);
+  document.querySelectorAll('.nakyma').forEach((elementti) => {
+    elementti.classList.toggle('piilossa', elementti.id !== nimi);
+  });
+  document.getElementById('virhe-viesti').classList.add('piilossa');
 }
 
 function naytaVirhe(teksti) {
   const laatikko = document.getElementById('virhe-viesti');
-  laatikko.innerText = teksti;
-  laatikko.classList.toggle('piilossa', false);
+  laatikko.textContent = teksti;
+  laatikko.classList.remove('piilossa');
 }
 
 function haeKentta(icao) {
-  for (let i = 0; i < LENTOKENTAT.length; i++) {
-    if (LENTOKENTAT[i].icao === icao) {
-      return LENTOKENTAT[i];
-    }
-  }
+  return LENTOKENTAT.find((lentokentta) => lentokentta.icao === icao);
 }
 
 function paivitaTilarivi() {
-  document.getElementById('t-paiva').innerText = paiva;
-  document.getElementById('t-maanosa').innerText = MAANOSAT[maanosa];
-  document.getElementById('t-kentta').innerText = kentta;
-  document.getElementById('t-maine').innerText = maine + '/100';
-  document.getElementById('t-raha').innerText = raha + ' €';
+  document.getElementById('t-paiva').textContent = paiva;
+  document.getElementById('t-maanosa').textContent = MAANOSAT[maanosa] || maanosa;
+  document.getElementById('t-kentta').textContent = kentta;
+  document.getElementById('t-maine').textContent = maine + '/100';
 }
 
-// ---------- Matkustajan tarkastus ----------
+function asetaLista(elementti, rivit, muunna) {
+  elementti.replaceChildren();
+  rivit.forEach((rivi) => {
+    const li = document.createElement('li');
+    li.textContent = muunna ? muunna(rivi) : String(rivi);
+    elementti.appendChild(li);
+  });
+}
 
-// Hakee uuden matkustajan backendilta ja näyttää sen
 async function uusiMatkustaja() {
-  let tyyppi = null;
-  if (paiva === 1) {
-    tyyppi = TUTORIAALI[nro];
-  }
-  naytaNakyma('');   // piilottaa napit, jotta niitä ei voi painaa kahdesti
-  try {
-    matkustaja = await lahetaPalvelimelle('/api/matkustaja',
-      { kentta: kentta, paiva: paiva, pvm: TANAAN, tyyppi: tyyppi });
-  } catch (virhe) {
-    naytaVirhe(virhe.message + ' Lataa sivu uudelleen.');
+  if (!peliId) {
+    naytaVirhe('Pelitallennusta ei löytynyt. Kirjaudu sisään ja lataa sivu uudelleen.');
     return;
   }
-  valinnat = {};
-  naytaMatkustaja();
+  naytaNakyma('');
+  try {
+    matkustaja = await lahetaPalvelimelle('/api/matkustaja', { peli_id: peliId });
+    valinnat = {};
+    naytaMatkustaja();
+  } catch (virhe) {
+    naytaVirhe(virhe.message);
+  }
 }
 
 function naytaMatkustaja() {
-  const tiedot = haeKentta(kentta);
+  const kentanTiedot = haeKentta(kentta);
+  const lipunKentta = haeKentta(matkustaja.lippu_kentta);
+  const kuva = HAHMOT[Math.floor(Math.random() * HAHMOT.length)];
+  document.getElementById('hahmo').src = kuva;
 
-  // Arvotaan matkustajan kuva
-  const luku = Math.floor(Math.random() * HAHMOT.length);
-  document.getElementById('hahmo').src = HAHMOT[luku];
+  document.getElementById('ohje-kentta').textContent = kentanTiedot
+    ? `${kentanTiedot.nimi} (${kentta})`
+    : kentta;
+  document.getElementById('ohje-pvm').textContent = paiva;
+  asetaLista(document.getElementById('ohje-tavarat'), KIELLETYT_TAVARAT);
+  asetaLista(document.getElementById('laukku-tavarat'), matkustaja.laukku || [], (esine) => esine.nimi);
 
-  // Työohje
-  document.getElementById('ohje-kentta').innerText = tiedot.nimi + ' (' + kentta + ')';
-  document.getElementById('ohje-pvm').innerText = TANAAN;
-  let maat = '';
-  for (let i = 0; i < tiedot.kielletyt.length; i++) {
-    maat += tiedot.kielletyt[i] + ' ';
-  }
-  document.getElementById('ohje-kansalaisuudet').innerText = maat;
-  let kielletyt = '';
-  for (let i = 0; i < KIELLETYT_TAVARAT.length; i++) {
-    kielletyt += '<li>' + KIELLETYT_TAVARAT[i].emoji + ' ' + KIELLETYT_TAVARAT[i].nimi + '</li>';
-  }
-  document.getElementById('ohje-tavarat').innerHTML = kielletyt;
+  const kokoNimi = `${matkustaja.etunimi} ${matkustaja.sukunimi}`;
+  document.getElementById('passi-nimi').textContent = kokoNimi;
+  document.getElementById('passi-maa').textContent = matkustaja.kansalaisuus;
+  document.getElementById('passi-syntynyt').textContent = matkustaja.syntymaaika || '—';
+  document.getElementById('passi-voimassa').textContent = matkustaja.passi_vanhenee || '—';
+  document.getElementById('lippu-nimi').textContent =
+    `${matkustaja.lippu_etunimi} ${matkustaja.lippu_sukunimi}`;
+  document.getElementById('lippu-kentta').textContent = lipunKentta
+    ? `${lipunKentta.nimi} (${matkustaja.lippu_kentta})`
+    : matkustaja.lippu_kentta;
+  document.getElementById('lippu-paiva').textContent = matkustaja.lippu_paiva;
+  document.getElementById('matkustaja-otsikko').textContent = `Matkustaja ${nro + 1}/5`;
 
-  // Matkalaukku
-  let laukku = '';
-  for (let i = 0; i < matkustaja.laukku.length; i++) {
-    laukku += '<li>' + matkustaja.laukku[i].emoji + ' ' + matkustaja.laukku[i].nimi + '</li>';
-  }
-  document.getElementById('laukku-tavarat').innerHTML = laukku;
-
-  // Passi ja lentolippu
-  document.getElementById('passi-nimi').innerText = matkustaja.etunimi + ' ' + matkustaja.sukunimi;
-  document.getElementById('passi-maa').innerText = matkustaja.kansalaisuus;
-  document.getElementById('passi-voimassa').innerText = matkustaja.voimassa;
-  document.getElementById('lippu-nimi').innerText = matkustaja.lippuEtunimi + ' ' + matkustaja.lippuSukunimi;
-  document.getElementById('lippu-kentta').innerText = matkustaja.lippuKentta;
-
-  document.getElementById('matkustaja-otsikko').innerText = 'Matkustaja ' + (nro + 1) + '/5';
-  const vihje = document.getElementById('vihje');
-  vihje.classList.toggle('piilossa', paiva !== 1);
-  vihje.innerText = 'Tutoriaali: ' + VIHJEET[nro];
-
-  // Poistetaan edelliset valinnat
-  const napit = document.querySelectorAll('.valinta');
-  for (let i = 0; i < napit.length; i++) {
-    napit[i].classList.toggle('valittu', false);
-  }
+  document.querySelectorAll('.valinta').forEach((nappi) => {
+    nappi.classList.remove('valittu');
+  });
 
   paivitaTilarivi();
   naytaNakyma('nakyma-tarkastus');
 }
 
-// Pelaaja painaa Hyväksy tai Hylkää
 function valitse(osa, hyvaksy) {
   valinnat[osa] = hyvaksy;
-
   document.getElementById(osa + '-hyvaksy').classList.toggle('valittu', hyvaksy);
   document.getElementById(osa + '-hylkaa').classList.toggle('valittu', !hyvaksy);
 }
 
-// Kysytään backendilta oikeat vastaukset ja lasketaan maine ja raha
 async function vahvista() {
-  if (valinnat.laukku === undefined || valinnat.passi === undefined || valinnat.lippu === undefined) {
-    alert('Valitse ensin Hyväksy tai Hylkää kaikille kolmelle.');
+  if (OSAT.some((osa) => typeof valinnat[osa] !== 'boolean')) {
+    naytaVirhe('Valitse Hyväksy tai Hylkää laukulle, passille ja lentolipulle.');
     return;
   }
-  if (tarkistetaan) {
-    return;   // estää tuplaklikkauksen
-  }
+  if (tarkistetaan) return;
+
   tarkistetaan = true;
-  let tarkistus;
   try {
-    tarkistus = await lahetaPalvelimelle('/api/tarkista',
-      { matkustaja: matkustaja, kentta: kentta, pvm: TANAAN });
+    const tulos = await lahetaPalvelimelle('/api/tarkista', {
+      peli_id: peliId,
+      matkustaja_id: matkustaja.id,
+      valinnat: valinnat
+    });
+
+    maine = tulos.maine;
+    paiva = tulos.paiva;
+    nro = tulos.matkustaja_maara;
+    piirraTulos(tulos);
+    paivitaTilarivi();
+    naytaNakyma('nakyma-tulos');
   } catch (virhe) {
     naytaVirhe(virhe.message);
+  } finally {
     tarkistetaan = false;
-    return;
   }
-  tarkistetaan = false;
+}
 
-  let rivit = '';
-  let oikein = 0;
-  for (let i = 0; i < OSAT.length; i++) {
-    const osa = OSAT[i];
-    let muutos = 0;
-    let tulos = 'väärin';
-    if (valinnat[osa] === tarkistus[osa].ok) {
-      muutos = 3;
-      tulos = 'oikein';
-      oikein++;
-    } else if (paiva > 1) {
-      muutos = -3;   // tutoriaalissa mainetta ei menetetä
-    }
-    const vanha = maine;
-    maine += muutos;
-    if (maine > 100) {
-      maine = 100;
-    }
-    if (maine < 0) {
-      maine = 0;
-    }
-    paivanMaine += maine - vanha;
-    rivit += '<li><strong>' + OSIEN_NIMET[osa] + ': ' + tulos + '.</strong> ' + tarkistus[osa].selitys + '</li>';
-  }
+function piirraTulos(tulos) {
+  const lista = document.getElementById('tulos-lista');
+  lista.replaceChildren();
+  OSAT.forEach((osa) => {
+    const li = document.createElement('li');
+    const oikein = tulos.tulokset[osa];
+    const odotettu = tulos.oikeat_vastaukset[osa] ? 'Hyväksy' : 'Hylkää';
+    const oma = valinnat[osa] ? 'Hyväksy' : 'Hylkää';
+    li.textContent = `${OSIEN_NIMET[osa]}: ${oikein ? 'oikein' : 'väärin'}. Valitsit ${oma}; oikea päätös oli ${odotettu}.`;
+    lista.appendChild(li);
+  });
 
-  // Palkka vain, jos kaikki kolme meni oikein
-  if (oikein === 3) {
-    raha += 50;
-    paivanRaha += 50;
-    rivit += '<li>Palkka: +50 €</li>';
-  }
-
-  // Boarding-ohje
-  let boarding = 'Matkustaja ei pääse koneeseen.';
-  if (valinnat.laukku && valinnat.passi && valinnat.lippu) {
-    boarding = 'Matkustaja pääsee koneeseen. Portti ' + matkustaja.portti + '.';
-  }
-
-  document.getElementById('tulos-lista').innerHTML = rivit;
-  document.getElementById('tulos-boarding').innerText = boarding;
-  paivitaTilarivi();
-  naytaNakyma('nakyma-tulos');
+  const muutos = tulos.maine_muutos;
+  const etumerkki = muutos > 0 ? '+' : '';
+  document.getElementById('tulos-boarding').textContent =
+    `Maine ${etumerkki}${muutos}. Maine nyt ${tulos.maine}/100. Tulos tallennettiin.`;
+  document.getElementById('seuraava-nappi').textContent =
+    tulos.paiva_paattynyt ? 'Päätä työpäivä' : 'Seuraava matkustaja';
 }
 
 function seuraava() {
-  nro++;
-  if (nro < 5) {
-    uusiMatkustaja();
-  } else {
+  if (nro >= 5) {
     paivanLoppu();
+  } else {
+    uusiMatkustaja();
   }
 }
 
-// ---------- Päivän loppu ----------
-
 function paivanLoppu() {
-  if (maine === 100 && !valmiit.includes(maanosa)) {
-    valmiit.push(maanosa);
-  }
-  if (valmiit.length === MAANOSA_KOODIT.length) {
-    naytaNakyma('nakyma-voitto');
-    return;
-  }
-  document.getElementById('paiva-teksti').innerText = 'Työpäivä ' + paiva + ' päättyi. Maine tänään: ' +
-    paivanMaine + '. Palkka tänään: ' + paivanRaha + ' €.';
+  document.getElementById('paiva-teksti').textContent =
+    `Päivä ${paiva} päättyi. Tarkastit viisi matkustajaa. Maine tässä maanosassa: ${maine}/100.`;
   naytaNakyma('nakyma-paiva');
 }
 
-function aloitaUusiPaiva() {
-  paiva++;
-  nro = 0;
-  paivanMaine = 0;
-  paivanRaha = 0;
-  uusiMatkustaja();
-}
-
-// ---------- Matkustaminen ----------
-
-// Näyttää 5 kenttää samasta maanosasta ja (jos maine on 100) uudet maanosat
-function naytaKohteet() {
-  naytaNakyma('nakyma-kohde');
-
-  const vaihtoehdot = [];
-  for (let i = 0; i < LENTOKENTAT.length; i++) {
-    if (LENTOKENTAT[i].maanosa === maanosa && LENTOKENTAT[i].icao !== kentta) {
-      vaihtoehdot.push(LENTOKENTAT[i]);
-    }
-  }
-  // Arvotaan järjestys ja otetaan viisi ensimmäistä
-  vaihtoehdot.sort(function () {
-    return Math.random() - 0.5;
-  });
-  const kohteet = [];
-  for (let i = 0; i < vaihtoehdot.length && i < 5; i++) {
-    kohteet.push(vaihtoehdot[i]);
-  }
-
-  const lista = document.getElementById('kohde-lista');
-  lista.innerHTML = '';
-  for (let i = 0; i < kohteet.length; i++) {
-    const k = kohteet[i];
-    lisaaKohdeNappi(k.kaupunki + ' (' + k.icao + ') - 150 €', 150, { kohde: k.icao });
-  }
-  if (maine === 100) {
-    for (let i = 0; i < MAANOSA_KOODIT.length; i++) {
-      const koodi = MAANOSA_KOODIT[i];
-      if (!valmiit.includes(koodi)) {
-        lisaaKohdeNappi('Uusi maanosa: ' + MAANOSAT[koodi] + ' - 350 €', 350, { maanosa: koodi, kohde: null });
-      }
-    }
-  }
-}
-
-// Lisää listaan yhden matkustusnapin
-function lisaaKohdeNappi(teksti, hinta, valinta) {
-  const nappi = document.createElement('button');
-  nappi.classList.toggle('btn', true);
-  nappi.classList.toggle('btn-secondary', true);
-  nappi.innerText = teksti;
-  nappi.addEventListener('click', function () {
-    if (raha < hinta) {
-      alert('Rahasi eivät riitä.');
-    } else {
-      matkusta(valinta);
-    }
-  });
-  document.getElementById('kohde-lista').appendChild(nappi);
-}
-
-let matkalla = false;     // estää tuplaklikkauksen
-
-// valinta on { kohde } tai { maanosa, kohde }
-async function matkusta(valinta) {
-  if (matkalla) {
-    return;
-  }
-  matkalla = true;
-  valinta.kentta = kentta;
-  valinta.raha = raha;
-  valinta.maine = maine;
+async function naytaKohteet(maanosaValinta) {
+  if (matkalla) return;
+  naytaNakyma('');
   try {
-    const matka = await lahetaPalvelimelle('/api/matkusta', valinta);
-    raha -= matka.hinta;
-    kentta = matka.kohde;
-    if (matka.maanosa !== maanosa) {
-      maanosa = matka.maanosa;
-      maine = 0;          // uudessa maanosassa maine alkaa alusta
+    let polku = `/api/kohteet?peli_id=${encodeURIComponent(peliId)}`;
+    if (maanosaValinta) polku += `&maanosa=${encodeURIComponent(maanosaValinta)}`;
+    const data = await haePalvelimelta(polku);
+
+    if (data.peli_voitettu) {
+      naytaNakyma('nakyma-voitto');
+      return;
     }
-    aloitaUusiPaiva();
+
+    if (data.maanosat && Object.keys(data.maanosat).length > 0) {
+      document.getElementById('kohde-otsikko').textContent = 'Valitse uusi maanosa';
+      document.getElementById('kohde-ohje').textContent = 'Olet saavuttanut täyden maineen. Valitse seuraava maanosa.';
+      const valinnatMaanosille = Object.entries(data.maanosat).map(([koodi, nimi]) => ({ koodi, nimi }));
+      piirraValinnat(valinnatMaanosille, (valinta) => naytaKohteet(valinta.koodi));
+      naytaNakyma('nakyma-kohde');
+      return;
+    }
+
+    document.getElementById('kohde-otsikko').textContent = 'Valitse uusi lentokenttä';
+    document.getElementById('kohde-ohje').textContent = data.uusi_maanosa
+      ? `Valitse kenttä maanosasta ${data.maanosa_nimi}.`
+      : 'Valitse uusi kenttä nykyisestä maanosasta.';
+    piirraValinnat(data.kohteet || [], (kohde) => {
+      const nimi = kohde.municipality || kohde.name;
+      return `${nimi} (${kohde.ident})`;
+    }, matkusta);
+    naytaNakyma('nakyma-kohde');
   } catch (virhe) {
     naytaVirhe(virhe.message);
   }
-  matkalla = false;
 }
 
-// ---------- Napit ja käynnistys ----------
+function piirraValinnat(vaihtoehdot, teksti, kasittelija) {
+  const lista = document.getElementById('kohde-lista');
+  lista.replaceChildren();
+  vaihtoehdot.forEach((vaihtoehto) => {
+    const nappi = document.createElement('button');
+    nappi.type = 'button';
+    nappi.className = 'btn btn-secondary';
+    nappi.textContent = teksti(vaihtoehto);
+    nappi.addEventListener('click', () => kasittelija(vaihtoehto));
+    lista.appendChild(nappi);
+  });
+}
 
-// Hyväksy- ja Hylkää-napit jokaiselle kolmelle osalle
+async function matkusta(kohde) {
+  if (matkalla) return;
+  matkalla = true;
+  try {
+    const tulos = await lahetaPalvelimelle('/api/matkusta', {
+      peli_id: peliId,
+      kohde: kohde.ident
+    });
+    paiva = tulos.paiva;
+    nro = tulos.matkustaja_maara;
+    kentta = tulos.lentokentan_ident;
+    maanosa = tulos.maanosa;
+    maine = tulos.maine;
+    paivitaTilarivi();
+    await uusiMatkustaja();
+  } catch (virhe) {
+    naytaVirhe(virhe.message);
+  } finally {
+    matkalla = false;
+  }
+}
+
 function lisaaValintaNapit(osa) {
-  document.getElementById(osa + '-hyvaksy').addEventListener('click', function () {
-    valitse(osa, true);
-  });
-  document.getElementById(osa + '-hylkaa').addEventListener('click', function () {
-    valitse(osa, false);
-  });
+  document.getElementById(osa + '-hyvaksy').addEventListener('click', () => valitse(osa, true));
+  document.getElementById(osa + '-hylkaa').addEventListener('click', () => valitse(osa, false));
 }
 
-for (let i = 0; i < OSAT.length; i++) {
-  lisaaValintaNapit(OSAT[i]);
-}
+OSAT.forEach(lisaaValintaNapit);
 document.getElementById('aloita-nappi').addEventListener('click', uusiMatkustaja);
 document.getElementById('vahvista-nappi').addEventListener('click', vahvista);
 document.getElementById('seuraava-nappi').addEventListener('click', seuraava);
-document.getElementById('kohde-nappi').addEventListener('click', naytaKohteet);
-document.getElementById('jaa-nappi').addEventListener('click', aloitaUusiPaiva);
+document.getElementById('kohde-nappi').addEventListener('click', () => naytaKohteet());
 
-// Haetaan lentokentät ennen kuin peli voi alkaa
 async function kaynnista() {
   try {
     await haeLentokentat();
-    await lataaPeli();   // tallennus.js
-    naytaNakyma('nakyma-tervetuloa');
+    await lataaPeli();
+    if (nro >= 5) {
+      paivanLoppu();
+    } else {
+      naytaNakyma('nakyma-tervetuloa');
+    }
   } catch (virhe) {
-    naytaVirhe('Taustapalveluun ei saatu yhteyttä.');
+    naytaNakyma('nakyma-tervetuloa');
+    naytaVirhe(`${virhe.message} Kirjaudu sisään ja lataa sivu uudelleen.`);
   }
 }
 
